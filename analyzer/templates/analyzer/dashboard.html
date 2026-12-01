@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="overflow-x-hidden">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#154D57" />
   <title>ResumeIQ — Smart Resume & ATS Studio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,6 +37,13 @@
   </script>
 
   <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       background-color: #FEFAF7;
       color: #000000;
@@ -71,7 +79,7 @@
     }
 
     .fade-in {
-      animation: fadeIn 0.3s ease-out forwards;
+      animation: fadeIn 0.28s ease-out forwards;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
@@ -82,75 +90,75 @@
 <body class="min-h-screen font-sans antialiased selection:bg-[#154D57]/15 selection:text-[#154D57] dark:selection:bg-[#B7A08B]/25 dark:selection:text-[#FEFAF7]">
   <div class="hidden">{% csrf_token %}</div>
 
-  <!-- Minimal Executive Navbar -->
-  <header class="sticky top-0 z-40 border-b border-[#E8DFD6] bg-[#FEFAF7]/90 backdrop-blur-lg dark:border-[#243135] dark:bg-[#0B0E0F]/90">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-      <div class="flex items-center gap-2.5">
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#154D57] text-[#FFFFFF] shadow-sm shadow-[#154D57]/25">
-          <i data-lucide="file-search" class="h-4.5 w-4.5"></i>
+  <!-- Mobile-Friendly Executive Navbar -->
+  <header class="sticky top-0 z-40 border-b border-[#E8DFD6] bg-[#FEFAF7]/92 backdrop-blur-lg dark:border-[#243135] dark:bg-[#0B0E0F]/92">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3">
+      <div class="flex min-w-0 items-center gap-2 sm:gap-2.5">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#154D57] text-[#FFFFFF] shadow-sm shadow-[#154D57]/25 sm:h-9 sm:w-9">
+          <i data-lucide="file-search" class="h-4 w-4 sm:h-4.5 sm:w-4.5"></i>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-base font-extrabold tracking-tight text-[#000000] dark:text-[#FEFAF7]">ResumeIQ</span>
-          <span class="rounded-md bg-[#F4EDE7] px-2 py-0.5 font-mono text-[10px] font-bold text-[#154D57] ring-1 ring-[#B7A08B]/40 dark:bg-[#154D57]/40 dark:text-[#B7A08B] dark:ring-[#B7A08B]/30">ML + AI</span>
+        <div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span class="truncate text-sm font-extrabold tracking-tight text-[#000000] sm:text-base dark:text-[#FEFAF7]">ResumeIQ</span>
+          <span class="hidden rounded-md bg-[#F4EDE7] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#154D57] ring-1 ring-[#B7A08B]/40 xs:inline-block sm:inline-block dark:bg-[#154D57]/40 dark:text-[#B7A08B] dark:ring-[#B7A08B]/30">ML + AI</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <button id="newScanNavBtn" onclick="backToUpload()"
-          class="hidden items-center gap-1.5 rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#000000] transition hover:bg-[#F4EDE7] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:hover:bg-[#1C2629]">
+          class="hidden items-center gap-1 rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#000000] transition active:scale-95 hover:bg-[#F4EDE7] sm:px-3 dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:hover:bg-[#1C2629]">
           <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
-          New Scan
+          <span>New</span><span class="hidden sm:inline">Scan</span>
         </button>
 
-        <button onclick="openModelModal()"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#000000] transition hover:border-[#154D57] hover:text-[#154D57] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:hover:border-[#B7A08B] dark:hover:text-[#B7A08B]">
+        <button onclick="openModelModal()" aria-label="ML Architecture Info"
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#000000] transition active:scale-95 hover:border-[#154D57] hover:text-[#154D57] sm:px-3 dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:hover:border-[#B7A08B] dark:hover:text-[#B7A08B]">
           <i data-lucide="cpu" class="h-3.5 w-3.5 text-[#154D57] dark:text-[#B7A08B]"></i>
           <span class="hidden sm:inline">ML Info</span>
         </button>
 
-        <button onclick="toggleTheme()" title="Switch Light / Dark Theme"
-          class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] text-[#000000] transition hover:bg-[#F4EDE7] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:hover:bg-[#1C2629]">
+        <button onclick="toggleTheme()" title="Switch Light / Dark Theme" aria-label="Toggle Theme"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] text-[#000000] transition active:scale-95 hover:bg-[#F4EDE7] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:hover:bg-[#1C2629]">
           <i id="themeIcon" data-lucide="moon" class="h-4 w-4"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  <main class="mx-auto max-w-6xl px-3.5 py-5 pb-12 sm:px-6 sm:py-8">
 
     <!-- =================================================================== -->
-    <!-- VIEW 1: CLEAN UPLOAD STUDIO                                         -->
+    <!-- VIEW 1: MOBILE-FIRST UPLOAD STUDIO                                  -->
     <!-- =================================================================== -->
     <section id="uploadView" class="mx-auto max-w-3xl fade-in">
-      <div class="mb-7 text-center">
-        <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-[#B7A08B]/50 bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-semibold text-[#154D57] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#B7A08B]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#154D57] dark:bg-[#B7A08B]"></span>
-          Local Scikit-Learn Engine · On-Demand Gemini Coach
+      <div class="mb-5 text-center sm:mb-7">
+        <div class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#B7A08B]/50 bg-[#FFFFFF] px-3 py-1 text-[10px] font-semibold text-[#154D57] sm:px-3.5 sm:text-[11px] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#B7A08B]">
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#154D57] dark:bg-[#B7A08B]"></span>
+          Local Scikit-Learn Engine · On-Demand Gemini
         </div>
-        <h1 class="text-3xl font-extrabold tracking-tight text-[#000000] sm:text-4xl dark:text-[#FEFAF7]">
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#000000] sm:text-4xl dark:text-[#FEFAF7]">
           Audit your resume with <span class="text-[#154D57] dark:text-[#B7A08B]">precision</span>
         </h1>
-        <p class="mx-auto mt-2 max-w-xl text-sm text-[#4A4744] dark:text-[#A9B4B7]">
-          Instant deterministic ATS scoring, skill-gap matching, and tailored Gemini bullet rewrites &amp; interview prep.
+        <p class="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-[#4A4744] sm:mt-2 sm:text-sm dark:text-[#A9B4B7]">
+          Instant local ATS scoring, skill-gap matching, and optional Gemini rewrites &amp; interview prep.
         </p>
       </div>
 
-      <div class="surface-card rounded-2xl p-5 sm:p-7">
-        <!-- Mode Toggle + Sample Trigger -->
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFD6] pb-4 dark:border-[#243135]">
-          <div class="inline-flex rounded-xl bg-[#F4EDE7] p-1 dark:bg-[#1A2225]">
+      <div class="surface-card rounded-2xl p-4 sm:p-7">
+        <!-- Mode Toggle + Sample Trigger (Stacks cleanly on mobile) -->
+        <div class="mb-5 flex flex-col gap-2.5 border-b border-[#E8DFD6] pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#243135]">
+          <div class="grid w-full grid-cols-2 rounded-xl bg-[#F4EDE7] p-1 sm:inline-flex sm:w-auto dark:bg-[#1A2225]">
             <button id="modeSingleBtn" onclick="setMode('candidate')"
-              class="rounded-lg bg-[#154D57] px-3.5 py-1.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition">
+              class="rounded-lg bg-[#154D57] px-3 py-2 text-xs font-bold text-[#FFFFFF] shadow-sm transition sm:py-1.5">
               Single Resume
             </button>
             <button id="modeBulkBtn" onclick="setMode('recruiter')"
-              class="rounded-lg px-3.5 py-1.5 text-xs font-semibold text-[#4A4744] transition hover:text-[#000000] dark:text-[#A9B4B7] dark:hover:text-[#FEFAF7]">
-              Bulk Rank (Recruiter)
+              class="rounded-lg px-3 py-2 text-xs font-semibold text-[#4A4744] transition hover:text-[#000000] sm:py-1.5 dark:text-[#A9B4B7] dark:hover:text-[#FEFAF7]">
+              Bulk Rank
             </button>
           </div>
 
           <button onclick="runDemoAnalysis()"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#B7A08B]/20 px-3.5 py-1.5 text-xs font-bold text-[#000000] ring-1 ring-[#B7A08B]/60 transition hover:bg-[#B7A08B]/35 dark:bg-[#B7A08B]/15 dark:text-[#FEFAF7] dark:ring-[#B7A08B]/40">
+            class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#B7A08B]/20 px-3.5 py-2.5 text-xs font-bold text-[#000000] ring-1 ring-[#B7A08B]/60 transition active:scale-[0.99] hover:bg-[#B7A08B]/35 sm:w-auto sm:rounded-lg sm:py-1.5 dark:bg-[#B7A08B]/15 dark:text-[#FEFAF7] dark:ring-[#B7A08B]/40">
             <i data-lucide="play" class="h-3.5 w-3.5 fill-current text-[#154D57] dark:text-[#B7A08B]"></i>
             Try Sample Resume
           </button>
@@ -158,52 +166,53 @@
 
         <!-- Step 1: PDF Dropzone -->
         <div class="mb-5">
-          <div class="mb-2 flex items-center justify-between">
-            <label class="text-xs font-bold uppercase tracking-wide text-[#154D57] dark:text-[#B7A08B]">1. Upload Resume PDF</label>
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold uppercase tracking-wide text-[#154D57] sm:text-xs dark:text-[#B7A08B]">1. Upload Resume PDF</label>
             <span id="fileCountBadge" class="font-mono text-[11px] text-[#7A7168] dark:text-[#9AA6A9]">No file selected</span>
           </div>
 
           <div id="dropZone"
-            class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#B7A08B]/70 bg-[#FEFAF7] px-6 py-8 text-center transition hover:border-[#154D57] hover:bg-[#F4EDE7]/60 dark:border-[#324348] dark:bg-[#0E1315] dark:hover:border-[#B7A08B]">
-            <input id="resumeInput" type="file" accept=".pdf" class="hidden" />
-            <div class="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#154D57]/10 text-[#154D57] dark:bg-[#154D57]/40 dark:text-[#B7A08B]">
+            class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#B7A08B]/70 bg-[#FEFAF7] px-4 py-6 text-center transition active:scale-[0.99] hover:border-[#154D57] hover:bg-[#F4EDE7]/60 sm:px-6 sm:py-8 dark:border-[#324348] dark:bg-[#0E1315] dark:hover:border-[#B7A08B]">
+            <input id="resumeInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+            <div class="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#154D57]/10 text-[#154D57] dark:bg-[#154D57]/40 dark:text-[#B7A08B]">
               <i data-lucide="upload" class="h-5 w-5"></i>
             </div>
-            <p class="text-sm font-bold text-[#000000] dark:text-[#FEFAF7]">Click to upload or drag &amp; drop PDF</p>
-            <p id="dropHint" class="mt-1 text-xs text-[#6B645D] dark:text-[#9AA6A9]">Single PDF resume · Text-selectable</p>
+            <p class="text-sm font-bold text-[#000000] dark:text-[#FEFAF7]">Tap to upload PDF resume</p>
+            <p id="dropHint" class="mt-1 text-xs text-[#6B645D] dark:text-[#9AA6A9]">Single PDF · Text-selectable</p>
           </div>
 
           <div id="fileList" class="mt-2.5 flex flex-wrap gap-2"></div>
         </div>
 
         <!-- Step 2: Optional Job Description -->
-        <div class="mb-6">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label for="jdInput" class="text-xs font-bold uppercase tracking-wide text-[#154D57] dark:text-[#B7A08B]">
+        <div class="mb-5 sm:mb-6">
+          <div class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <label for="jdInput" class="text-[11px] font-bold uppercase tracking-wide text-[#154D57] sm:text-xs dark:text-[#B7A08B]">
               2. Target Job Description <span class="font-normal normal-case text-[#7A7168] dark:text-[#9AA6A9]">(Optional)</span>
             </label>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="fillPresetJD('fullstack')" class="rounded-md border border-[#B7A08B]/40 bg-[#FEFAF7] px-2.5 py-1 text-[11px] font-semibold text-[#000000] transition hover:border-[#154D57] hover:bg-[#154D57] hover:text-[#FFFFFF] dark:border-[#2D3C41] dark:bg-[#1A2225] dark:text-[#FEFAF7] dark:hover:bg-[#154D57]">Full-Stack</button>
-              <button type="button" onclick="fillPresetJD('backend')" class="rounded-md border border-[#B7A08B]/40 bg-[#FEFAF7] px-2.5 py-1 text-[11px] font-semibold text-[#000000] transition hover:border-[#154D57] hover:bg-[#154D57] hover:text-[#FFFFFF] dark:border-[#2D3C41] dark:bg-[#1A2225] dark:text-[#FEFAF7] dark:hover:bg-[#154D57]">Backend</button>
-              <button type="button" onclick="fillPresetJD('aiml')" class="rounded-md border border-[#B7A08B]/40 bg-[#FEFAF7] px-2.5 py-1 text-[11px] font-semibold text-[#000000] transition hover:border-[#154D57] hover:bg-[#154D57] hover:text-[#FFFFFF] dark:border-[#2D3C41] dark:bg-[#1A2225] dark:text-[#FEFAF7] dark:hover:bg-[#154D57]">AI / ML</button>
+            <div class="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
+              <button type="button" onclick="fillPresetJD('fullstack')" class="rounded-lg border border-[#B7A08B]/40 bg-[#FEFAF7] px-2 py-1.5 text-[11px] font-semibold text-[#000000] transition active:scale-95 hover:border-[#154D57] hover:bg-[#154D57] hover:text-[#FFFFFF] sm:rounded-md sm:px-2.5 sm:py-1 dark:border-[#2D3C41] dark:bg-[#1A2225] dark:text-[#FEFAF7] dark:hover:bg-[#154D57]">Full-Stack</button>
+              <button type="button" onclick="fillPresetJD('backend')" class="rounded-lg border border-[#B7A08B]/40 bg-[#FEFAF7] px-2 py-1.5 text-[11px] font-semibold text-[#000000] transition active:scale-95 hover:border-[#154D57] hover:bg-[#154D57] hover:text-[#FFFFFF] sm:rounded-md sm:px-2.5 sm:py-1 dark:border-[#2D3C41] dark:bg-[#1A2225] dark:text-[#FEFAF7] dark:hover:bg-[#154D57]">Backend</button>
+              <button type="button" onclick="fillPresetJD('aiml')" class="rounded-lg border border-[#B7A08B]/40 bg-[#FEFAF7] px-2 py-1.5 text-[11px] font-semibold text-[#000000] transition active:scale-95 hover:border-[#154D57] hover:bg-[#154D57] hover:text-[#FFFFFF] sm:rounded-md sm:px-2.5 sm:py-1 dark:border-[#2D3C41] dark:bg-[#1A2225] dark:text-[#FEFAF7] dark:hover:bg-[#154D57]">AI / ML</button>
             </div>
           </div>
 
+          <!-- text-base on mobile prevents iOS Safari auto-zoom -->
           <textarea id="jdInput" rows="4"
-            placeholder="Paste job requirements here to unlock exact missing keywords and cosine match score..."
-            class="w-full resize-none rounded-xl border border-[#D8CEC3] bg-[#FFFFFF] p-3.5 text-sm text-[#000000] placeholder-[#8E857B] focus:border-[#154D57] focus:outline-none focus:ring-2 focus:ring-[#154D57]/20 dark:border-[#2D3C41] dark:bg-[#0E1315] dark:text-[#FEFAF7] dark:placeholder-[#6B7B80] dark:focus:border-[#B7A08B]"></textarea>
+            placeholder="Paste job requirements here to unlock exact missing keywords and match score..."
+            class="w-full resize-none rounded-xl border border-[#D8CEC3] bg-[#FFFFFF] p-3 text-base text-[#000000] placeholder-[#8E857B] focus:border-[#154D57] focus:outline-none focus:ring-2 focus:ring-[#154D57]/20 sm:p-3.5 sm:text-sm dark:border-[#2D3C41] dark:bg-[#0E1315] dark:text-[#FEFAF7] dark:placeholder-[#6B7B80] dark:focus:border-[#B7A08B]"></textarea>
         </div>
 
         <!-- Primary Action Button -->
         <button id="analyzeBtn" onclick="runAnalysis()"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#154D57] px-6 py-3.5 text-sm font-bold text-[#FFFFFF] shadow-md shadow-[#154D57]/20 transition hover:bg-[#0F3A42] active:scale-[0.99]">
+          class="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#154D57] px-6 py-3.5 text-sm font-bold text-[#FFFFFF] shadow-md shadow-[#154D57]/20 transition hover:bg-[#0F3A42] active:scale-[0.99]">
           <i data-lucide="sparkles" class="h-4 w-4 text-[#B7A08B]"></i>
           Analyze Resume
         </button>
 
         <div id="errorBox" class="mt-4 hidden items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           <i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i>
-          <span id="errorText"></span>
+          <span id="errorText" class="break-words"></span>
         </div>
       </div>
     </section>
@@ -211,8 +220,8 @@
     <!-- =================================================================== -->
     <!-- LOADING VIEW                                                        -->
     <!-- =================================================================== -->
-    <section id="loadingView" class="mx-auto hidden max-w-md py-16 text-center fade-in">
-      <div class="surface-card rounded-2xl p-8">
+    <section id="loadingView" class="mx-auto hidden max-w-md py-12 text-center sm:py-16 fade-in">
+      <div class="surface-card rounded-2xl p-6 sm:p-8">
         <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-[3px] border-[#B7A08B]/40 border-t-[#154D57] dark:border-[#243135] dark:border-t-[#B7A08B]"></div>
         <h2 class="text-base font-bold text-[#000000] dark:text-[#FEFAF7]">Running Local ML Engine...</h2>
         <p id="loadingStepText" class="mt-1.5 font-mono text-xs text-[#6B645D] dark:text-[#9AA6A9]">Reading PDF structure...</p>
@@ -220,13 +229,13 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 2: TABBED EXECUTIVE WORKSPACE                                  -->
+    <!-- VIEW 2: MOBILE-RESPONSIVE TABBED WORKSPACE                          -->
     <!-- =================================================================== -->
-    <section id="resultsView" class="hidden space-y-5 fade-in">
+    <section id="resultsView" class="hidden space-y-4 sm:space-y-5 fade-in">
 
       <!-- Bulk Candidate Switcher -->
-      <div id="leaderboardCard" class="surface-card hidden rounded-2xl p-4">
-        <div class="mb-2.5 flex items-center justify-between">
+      <div id="leaderboardCard" class="surface-card hidden rounded-2xl p-3.5 sm:p-4">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
           <span class="flex items-center gap-1.5 text-xs font-bold text-[#000000] dark:text-[#FEFAF7]">
             <i data-lucide="trophy" class="h-4 w-4 text-[#B7A08B]"></i>
             Ranked Candidates
@@ -236,73 +245,73 @@
         <div id="leaderboardList" class="flex gap-2.5 overflow-x-auto pb-1"></div>
       </div>
 
-      <!-- Compact Summary Header Bar -->
-      <div class="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
-        <div class="flex items-center gap-3.5">
-          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#154D57] text-[#FFFFFF]">
+      <!-- Compact Summary Header Bar (Stacks cleanly on mobile) -->
+      <div class="surface-card flex flex-col gap-3.5 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#154D57] text-[#FFFFFF] sm:h-11 sm:w-11">
             <i data-lucide="file-check-2" class="h-5 w-5"></i>
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 id="activeFileName" class="text-base font-extrabold text-[#000000] dark:text-[#FEFAF7]"></h2>
-              <span id="latencyPill" class="rounded-md bg-[#F4EDE7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#154D57] dark:bg-[#1E292C] dark:text-[#B7A08B]"></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h2 id="activeFileName" class="max-w-full truncate text-sm font-extrabold text-[#000000] sm:text-base dark:text-[#FEFAF7]"></h2>
+              <span id="latencyPill" class="shrink-0 rounded-md bg-[#F4EDE7] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#154D57] sm:text-[11px] dark:bg-[#1E292C] dark:text-[#B7A08B]"></span>
             </div>
-            <p class="text-xs text-[#6B645D] dark:text-[#9AA6A9]">
-              Predicted Role: <strong id="headerRoleName" class="text-[#000000] dark:text-[#FEFAF7]"></strong>
+            <p class="truncate text-xs text-[#6B645D] dark:text-[#9AA6A9]">
+              Role: <strong id="headerRoleName" class="text-[#000000] dark:text-[#FEFAF7]"></strong>
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex items-center gap-2 rounded-xl border border-[#B7A08B]/50 bg-[#FEFAF7] px-3 py-1.5 dark:border-[#2D3C41] dark:bg-[#0E1315]">
-            <span class="text-[11px] font-semibold text-[#6B645D] dark:text-[#9AA6A9]">ATS Score</span>
+        <div class="flex w-full items-center justify-between gap-2 border-t border-[#E8DFD6] pt-3 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0 dark:border-[#243135]">
+          <div class="flex items-center gap-2 rounded-xl border border-[#B7A08B]/50 bg-[#FEFAF7] px-3 py-2 sm:py-1.5 dark:border-[#2D3C41] dark:bg-[#0E1315]">
+            <span class="text-[11px] font-semibold text-[#6B645D] dark:text-[#9AA6A9]">Score</span>
             <span id="headerScorePill" class="font-mono text-sm font-extrabold text-[#154D57] dark:text-[#B7A08B]">0/100</span>
             <span id="headerBoostBadge" class="hidden rounded bg-[#B7A08B]/30 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#000000] dark:bg-[#B7A08B]/25 dark:text-[#FEFAF7]"></span>
           </div>
 
           <a id="downloadPdfBtn" href="#"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-[#000000] px-3.5 py-2 text-xs font-bold text-[#FFFFFF] transition hover:bg-[#154D57] dark:bg-[#B7A08B] dark:text-[#000000] dark:hover:bg-[#FEFAF7]">
+            class="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#000000] px-3.5 py-2 text-xs font-bold text-[#FFFFFF] transition active:scale-95 hover:bg-[#154D57] dark:bg-[#B7A08B] dark:text-[#000000] dark:hover:bg-[#FEFAF7]">
             <i data-lucide="download" class="h-3.5 w-3.5"></i>
             Export PDF
           </a>
         </div>
       </div>
 
-      <!-- 4-Tab Navigation Bar -->
-      <div class="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#E8DFD6] bg-[#FFFFFF] p-1.5 dark:border-[#243135] dark:bg-[#13191B]">
+      <!-- 2x2 Grid on Mobile, Single Bar on Desktop (Zero hidden tabs!) -->
+      <div class="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E8DFD6] bg-[#FFFFFF] p-1.5 sm:flex sm:gap-1.5 dark:border-[#243135] dark:bg-[#13191B]">
         <button id="tabBtn-overview" onclick="switchWorkspaceTab('overview')"
-          class="flex shrink-0 items-center gap-2 rounded-xl bg-[#154D57] px-4 py-2 text-xs font-bold text-[#FFFFFF] shadow-sm transition">
-          <i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i>
-          1. Overview
+          class="flex items-center justify-center gap-1.5 rounded-xl bg-[#154D57] px-3 py-2.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition sm:justify-start sm:px-4 sm:py-2">
+          <i data-lucide="layout-dashboard" class="h-3.5 w-3.5 shrink-0"></i>
+          <span>Overview</span>
         </button>
         <button id="tabBtn-skills" onclick="switchWorkspaceTab('skills')"
-          class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]">
-          <i data-lucide="list-checks" class="h-3.5 w-3.5"></i>
-          2. Skills &amp; ATS Check
+          class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] sm:justify-start sm:px-4 sm:py-2 dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]">
+          <i data-lucide="list-checks" class="h-3.5 w-3.5 shrink-0"></i>
+          <span>Skills &amp; ATS</span>
         </button>
         <button id="tabBtn-rewriter" onclick="switchWorkspaceTab('rewriter')"
-          class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]">
-          <i data-lucide="wand-2" class="h-3.5 w-3.5"></i>
-          3. Bullet Rewriter (AI)
+          class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] sm:justify-start sm:px-4 sm:py-2 dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]">
+          <i data-lucide="wand-2" class="h-3.5 w-3.5 shrink-0"></i>
+          <span>AI Rewriter</span>
         </button>
         <button id="tabBtn-interview" onclick="switchWorkspaceTab('interview')"
-          class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]">
-          <i data-lucide="message-square-code" class="h-3.5 w-3.5"></i>
-          4. Interview Prep (AI)
+          class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] sm:justify-start sm:px-4 sm:py-2 dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]">
+          <i data-lucide="message-square-code" class="h-3.5 w-3.5 shrink-0"></i>
+          <span>Interview Prep</span>
         </button>
       </div>
 
       <!-- ================= TAB 1: OVERVIEW ================= -->
-      <div id="tabPane-overview" class="grid grid-cols-1 gap-5 lg:grid-cols-12 fade-in">
+      <div id="tabPane-overview" class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 fade-in">
         <!-- Score Card -->
-        <div class="surface-card flex flex-col items-center justify-between rounded-2xl p-6 lg:col-span-4">
+        <div class="surface-card flex flex-col items-center justify-between rounded-2xl p-5 sm:p-6 lg:col-span-4">
           <div class="flex w-full items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#7A7168] dark:text-[#9AA6A9]">Overall Score</span>
             <span id="atsStatusBadge" class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
           </div>
 
-          <div class="relative my-4 flex items-center justify-center">
-            <svg class="h-40 w-40 -rotate-90 transform" viewBox="0 0 160 160">
+          <div class="relative my-3.5 flex items-center justify-center sm:my-4">
+            <svg class="h-36 w-36 -rotate-90 transform sm:h-40 sm:w-40" viewBox="0 0 160 160">
               <circle cx="80" cy="80" r="66" class="stroke-[#F0E8E0] dark:stroke-[#222E32]" stroke-width="12" fill="none" />
               <circle id="scoreRing" cx="80" cy="80" r="66" stroke="#154D57" stroke-width="12"
                 stroke-linecap="round" fill="none"
@@ -310,7 +319,7 @@
                 class="score-ring" />
             </svg>
             <div class="absolute text-center">
-              <div id="scoreValue" class="font-mono text-4xl font-extrabold text-[#000000] dark:text-[#FEFAF7]">0</div>
+              <div id="scoreValue" class="font-mono text-3xl font-extrabold text-[#000000] sm:text-4xl dark:text-[#FEFAF7]">0</div>
               <div class="text-[10px] font-semibold uppercase tracking-wider text-[#7A7168] dark:text-[#9AA6A9]">of 100</div>
             </div>
           </div>
@@ -328,50 +337,50 @@
         </div>
 
         <!-- Role Prediction + Priority Action Plan -->
-        <div class="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-4">
+        <div class="surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-4">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-[#7A7168] dark:text-[#9AA6A9]">Best-Fit Role (ML)</span>
-            <h3 id="predictedRoleTitle" class="mt-1 text-2xl font-extrabold text-[#000000] dark:text-[#FEFAF7]"></h3>
+            <h3 id="predictedRoleTitle" class="mt-1 text-xl font-extrabold text-[#000000] sm:text-2xl dark:text-[#FEFAF7]"></h3>
             <div id="topRolesList" class="mt-4 space-y-2.5"></div>
           </div>
 
           <div class="mt-5 border-t border-[#E8DFD6] pt-4 dark:border-[#243135]">
             <div class="mb-2 text-xs font-bold text-[#154D57] dark:text-[#B7A08B]">Top Fixes to Improve Score</div>
-            <ul id="suggestionsList" class="space-y-1.5 text-xs text-[#3A3734] dark:text-[#C4CED0]"></ul>
+            <ul id="suggestionsList" class="space-y-2 text-xs leading-relaxed text-[#3A3734] dark:text-[#C4CED0]"></ul>
           </div>
         </div>
 
         <!-- 5-Axis Radar -->
-        <div class="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-4">
+        <div class="surface-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-[#7A7168] dark:text-[#9AA6A9]">Score Breakdown</span>
             <span class="font-mono text-[10px] text-[#7A7168] dark:text-[#9AA6A9]">5 Factors</span>
           </div>
-          <div class="relative mx-auto my-2 h-56 w-full max-w-[270px]">
+          <div class="relative mx-auto my-2 h-52 w-full max-w-[270px] sm:h-56">
             <canvas id="radarChart"></canvas>
           </div>
-          <div class="flex gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <button onclick="switchWorkspaceTab('rewriter')"
-              class="flex-1 rounded-xl bg-[#154D57] py-2 text-xs font-bold text-[#FFFFFF] transition hover:bg-[#0F3A42]">
+              class="min-h-[40px] rounded-xl bg-[#154D57] px-3 py-2 text-xs font-bold text-[#FFFFFF] transition active:scale-95 hover:bg-[#0F3A42]">
               Fix Bullets →
             </button>
             <button onclick="switchWorkspaceTab('interview')"
-              class="flex-1 rounded-xl bg-[#F4EDE7] py-2 text-xs font-bold text-[#000000] ring-1 ring-[#B7A08B]/60 transition hover:bg-[#B7A08B]/30 dark:bg-[#1E292C] dark:text-[#FEFAF7] dark:ring-[#B7A08B]/30">
-              Interview Prep →
+              class="min-h-[40px] rounded-xl bg-[#F4EDE7] px-3 py-2 text-xs font-bold text-[#000000] ring-1 ring-[#B7A08B]/60 transition active:scale-95 hover:bg-[#B7A08B]/30 dark:bg-[#1E292C] dark:text-[#FEFAF7] dark:ring-[#B7A08B]/30">
+              Interview →
             </button>
           </div>
         </div>
       </div>
 
       <!-- ================= TAB 2: SKILLS & ATS CHECK ================= -->
-      <div id="tabPane-skills" class="hidden grid-cols-1 gap-5 lg:grid-cols-12 fade-in">
-        <div class="surface-card rounded-2xl p-6 lg:col-span-7">
-          <div class="mb-4 flex items-center justify-between">
-            <div>
+      <div id="tabPane-skills" class="hidden grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 fade-in">
+        <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-7">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
               <h3 class="text-sm font-extrabold text-[#000000] dark:text-[#FEFAF7]">Matched &amp; Missing Skills</h3>
-              <p id="jdCosineNote" class="text-xs text-[#6B645D] dark:text-[#9AA6A9]"></p>
+              <p id="jdCosineNote" class="mt-0.5 text-xs text-[#6B645D] dark:text-[#9AA6A9]"></p>
             </div>
-            <span id="skillCountPill" class="rounded-lg bg-[#154D57]/10 px-2.5 py-1 font-mono text-xs font-bold text-[#154D57] dark:bg-[#154D57]/40 dark:text-[#B7A08B]"></span>
+            <span id="skillCountPill" class="shrink-0 rounded-lg bg-[#154D57]/10 px-2.5 py-1 font-mono text-xs font-bold text-[#154D57] dark:bg-[#154D57]/40 dark:text-[#B7A08B]"></span>
           </div>
 
           <div class="mb-5">
@@ -385,16 +394,16 @@
           </div>
 
           <div class="mt-5 border-t border-[#E8DFD6] pt-4 dark:border-[#243135]">
-            <div class="mb-2 flex items-center justify-between">
-              <span class="text-xs font-bold text-[#000000] dark:text-[#FEFAF7]">Why ML Chose This Role (Top Signals)</span>
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#000000] dark:text-[#FEFAF7]">Why ML Chose This Role</span>
               <span class="font-mono text-[10px] text-[#7A7168] dark:text-[#9AA6A9]">XAI weights</span>
             </div>
             <div id="xaiKeywordsList" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
-        <div class="surface-card rounded-2xl p-6 lg:col-span-5">
-          <div class="mb-4 flex items-center justify-between">
+        <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-5">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-[#000000] dark:text-[#FEFAF7]">ATS Structure Check</h3>
             <div class="flex gap-1.5 font-mono text-[11px] text-[#6B645D] dark:text-[#9AA6A9]">
               <span id="wordCountBadge" class="rounded-md bg-[#F4EDE7] px-2 py-0.5 dark:bg-[#1E292C]"></span>
@@ -404,9 +413,9 @@
 
           <div class="space-y-3">
             <div class="rounded-xl bg-[#FEFAF7] p-3.5 ring-1 ring-[#E8DFD6] dark:bg-[#192124] dark:ring-0">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-[#3A3734] dark:text-[#C4CED0]">Bullets with Numbers / Metrics</span>
-                <span id="quantPctLabel" class="font-mono font-bold text-[#154D57] dark:text-[#B7A08B]">0%</span>
+              <div class="flex justify-between gap-2 text-xs">
+                <span class="font-semibold text-[#3A3734] dark:text-[#C4CED0]">Bullets with Numbers</span>
+                <span id="quantPctLabel" class="shrink-0 font-mono font-bold text-[#154D57] dark:text-[#B7A08B]">0%</span>
               </div>
               <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E8DFD6] dark:bg-[#243135]">
                 <div id="quantBar" class="h-full rounded-full bg-[#154D57] transition-all duration-700" style="width: 0%"></div>
@@ -414,9 +423,9 @@
             </div>
 
             <div class="rounded-xl bg-[#FEFAF7] p-3.5 ring-1 ring-[#E8DFD6] dark:bg-[#192124] dark:ring-0">
-              <div class="flex justify-between text-xs">
+              <div class="flex justify-between gap-2 text-xs">
                 <span class="font-semibold text-[#3A3734] dark:text-[#C4CED0]">Strong Action Verbs</span>
-                <span id="verbPctLabel" class="font-mono font-bold text-[#000000] dark:text-[#FEFAF7]">0%</span>
+                <span id="verbPctLabel" class="shrink-0 font-mono font-bold text-[#000000] dark:text-[#FEFAF7]">0%</span>
               </div>
               <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E8DFD6] dark:bg-[#243135]">
                 <div id="verbBar" class="h-full rounded-full bg-[#B7A08B] transition-all duration-700" style="width: 0%"></div>
@@ -424,13 +433,13 @@
             </div>
           </div>
 
-          <div class="mt-4 grid grid-cols-2 gap-3">
+          <div class="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
             <div class="rounded-xl border border-[#E8DFD6] p-3 dark:border-[#243135]">
-              <div class="mb-2 text-[10px] font-bold uppercase text-[#7A7168] dark:text-[#9AA6A9]">Contact Links</div>
+              <div class="mb-2 text-[10px] font-bold uppercase text-[#7A7168] dark:text-[#9AA6A9]">Contacts</div>
               <div id="contactsGrid" class="space-y-1.5 text-xs"></div>
             </div>
             <div class="rounded-xl border border-[#E8DFD6] p-3 dark:border-[#243135]">
-              <div class="mb-2 text-[10px] font-bold uppercase text-[#7A7168] dark:text-[#9AA6A9]">Core Sections</div>
+              <div class="mb-2 text-[10px] font-bold uppercase text-[#7A7168] dark:text-[#9AA6A9]">Sections</div>
               <div id="sectionsGrid" class="space-y-1.5 text-xs"></div>
             </div>
           </div>
@@ -438,14 +447,14 @@
       </div>
 
       <!-- ================= TAB 3: AI BULLET REWRITER ================= -->
-      <div id="tabPane-rewriter" class="surface-card hidden rounded-2xl p-6 fade-in">
-        <div class="flex flex-col justify-between gap-4 border-b border-[#E8DFD6] pb-5 sm:flex-row sm:items-center dark:border-[#243135]">
+      <div id="tabPane-rewriter" class="surface-card hidden rounded-2xl p-4 sm:p-6 fade-in">
+        <div class="flex flex-col justify-between gap-3.5 border-b border-[#E8DFD6] pb-4 sm:flex-row sm:items-center sm:pb-5 dark:border-[#243135]">
           <div>
-            <h3 class="text-base font-extrabold text-[#000000] dark:text-[#FEFAF7]">AI Bullet Rewriter &amp; Score Simulator</h3>
-            <p class="text-xs text-[#6B645D] dark:text-[#9AA6A9]">Turn weak lines into impact-driven STAR bullets using Gemini on demand.</p>
+            <h3 class="text-sm font-extrabold text-[#000000] sm:text-base dark:text-[#FEFAF7]">AI Bullet Rewriter &amp; Score Simulator</h3>
+            <p class="mt-0.5 text-xs text-[#6B645D] dark:text-[#9AA6A9]">Turn weak lines into impact-driven STAR bullets using Gemini on demand.</p>
           </div>
           <button id="runRewriteBtn" onclick="triggerAiRewrite()"
-            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#154D57] px-5 py-2.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition hover:bg-[#0F3A42]">
+            class="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#154D57] px-5 py-2.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition active:scale-[0.99] hover:bg-[#0F3A42] sm:w-auto">
             <i data-lucide="wand-2" class="h-3.5 w-3.5 text-[#B7A08B]"></i>
             Rewrite Weak Bullets (Gemini)
           </button>
@@ -454,46 +463,47 @@
         <div id="localWeakBulletsBox" class="mt-4 space-y-2"></div>
 
         <div id="rewriteLoader" class="mt-5 hidden items-center gap-3 rounded-xl bg-[#F4EDE7] p-4 text-xs font-medium text-[#154D57] dark:bg-[#192326] dark:text-[#B7A08B]">
-          <div class="h-4 w-4 animate-spin rounded-full border-2 border-[#154D57] border-t-transparent dark:border-[#B7A08B]"></div>
+          <div class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#154D57] border-t-transparent dark:border-[#B7A08B]"></div>
           <span>Gemini is upgrading your bullets into metric-backed STAR statements...</span>
         </div>
-        <div id="rewriteError" class="mt-4 hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"></div>
+        <div id="rewriteError" class="mt-4 hidden break-words rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"></div>
         <div id="rewriteResults" class="mt-5 hidden space-y-4"></div>
       </div>
 
       <!-- ================= TAB 4: INTERVIEW PREP ================= -->
-      <div id="tabPane-interview" class="surface-card hidden rounded-2xl p-6 fade-in">
-        <div class="flex flex-col justify-between gap-4 border-b border-[#E8DFD6] pb-5 sm:flex-row sm:items-center dark:border-[#243135]">
+      <div id="tabPane-interview" class="surface-card hidden rounded-2xl p-4 sm:p-6 fade-in">
+        <div class="flex flex-col justify-between gap-3.5 border-b border-[#E8DFD6] pb-4 sm:flex-row sm:items-center sm:pb-5 dark:border-[#243135]">
           <div>
-            <h3 class="text-base font-extrabold text-[#000000] dark:text-[#FEFAF7]">Tailored Interview Grill Mode</h3>
-            <p class="text-xs text-[#6B645D] dark:text-[#9AA6A9]">Generates 6 tough questions directly from your projects and skill gaps, with answer blueprints.</p>
+            <h3 class="text-sm font-extrabold text-[#000000] sm:text-base dark:text-[#FEFAF7]">Tailored Interview Grill Mode</h3>
+            <p class="mt-0.5 text-xs text-[#6B645D] dark:text-[#9AA6A9]">Generates 6 tough questions directly from your projects and skill gaps, with answer blueprints.</p>
           </div>
           <button id="runInterviewBtn" onclick="triggerAiInterview()"
-            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#000000] px-5 py-2.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition hover:bg-[#154D57] dark:bg-[#B7A08B] dark:text-[#000000] dark:hover:bg-[#FEFAF7]">
+            class="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#000000] px-5 py-2.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition active:scale-[0.99] hover:bg-[#154D57] sm:w-auto dark:bg-[#B7A08B] dark:text-[#000000] dark:hover:bg-[#FEFAF7]">
             <i data-lucide="flame" class="h-3.5 w-3.5 text-[#B7A08B] dark:text-[#154D57]"></i>
             Generate Interview Questions
           </button>
         </div>
 
         <div id="interviewLoader" class="mt-5 hidden items-center gap-3 rounded-xl bg-[#F4EDE7] p-4 text-xs font-medium text-[#000000] dark:bg-[#192326] dark:text-[#B7A08B]">
-          <div class="h-4 w-4 animate-spin rounded-full border-2 border-[#154D57] border-t-transparent dark:border-[#B7A08B]"></div>
+          <div class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#154D57] border-t-transparent dark:border-[#B7A08B]"></div>
           <span>Crafting technical deep-dive questions from your resume &amp; target JD...</span>
         </div>
-        <div id="interviewError" class="mt-4 hidden rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"></div>
+        <div id="interviewError" class="mt-4 hidden break-words rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"></div>
         <div id="interviewResults" class="mt-5 hidden space-y-3"></div>
       </div>
     </section>
   </main>
 
-  <!-- ML Telemetry Modal -->
-  <div id="modelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-    <div class="surface-card w-full max-w-xl rounded-2xl p-6">
+  <!-- Scrollable Mobile-Safe ML Telemetry Modal -->
+  <div id="modelModal" onclick="if(event.target === this) closeModelModal()"
+    class="fixed inset-0 z-50 hidden items-end justify-center bg-black/55 p-3 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="surface-card max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl p-5 sm:p-6">
       <div class="flex items-center justify-between border-b border-[#E8DFD6] pb-3.5 dark:border-[#243135]">
         <div class="flex items-center gap-2">
           <i data-lucide="cpu" class="h-4 w-4 text-[#154D57] dark:text-[#B7A08B]"></i>
           <h3 class="text-sm font-extrabold text-[#000000] dark:text-[#FEFAF7]">Hybrid ML Architecture &amp; Metrics</h3>
         </div>
-        <button onclick="closeModelModal()" class="rounded-lg p-1 text-[#6B645D] hover:bg-[#F4EDE7] hover:text-[#000000] dark:hover:bg-[#1E292C] dark:hover:text-[#FEFAF7]">
+        <button onclick="closeModelModal()" aria-label="Close modal" class="rounded-lg p-1.5 text-[#6B645D] hover:bg-[#F4EDE7] hover:text-[#000000] dark:hover:bg-[#1E292C] dark:hover:text-[#FEFAF7]">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
       </div>
@@ -571,19 +581,19 @@
       const bBtn = document.getElementById('modeBulkBtn');
       const hint = document.getElementById('dropHint');
 
-      const active = 'rounded-lg bg-[#154D57] px-3.5 py-1.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition';
-      const inactive = 'rounded-lg px-3.5 py-1.5 text-xs font-semibold text-[#4A4744] transition hover:text-[#000000] dark:text-[#A9B4B7] dark:hover:text-[#FEFAF7]';
+      const active = 'rounded-lg bg-[#154D57] px-3 py-2 text-xs font-bold text-[#FFFFFF] shadow-sm transition sm:py-1.5';
+      const inactive = 'rounded-lg px-3 py-2 text-xs font-semibold text-[#4A4744] transition hover:text-[#000000] sm:py-1.5 dark:text-[#A9B4B7] dark:hover:text-[#FEFAF7]';
 
       if (mode === 'recruiter') {
         input.setAttribute('multiple', 'multiple');
         bBtn.className = active;
         sBtn.className = inactive;
-        hint.textContent = 'Select or drop 2–20 PDF resumes to rank side-by-side';
+        hint.textContent = 'Select 2–20 PDF resumes to rank side-by-side';
       } else {
         input.removeAttribute('multiple');
         sBtn.className = active;
         bBtn.className = inactive;
-        hint.textContent = 'Single PDF resume · Text-selectable';
+        hint.textContent = 'Single PDF · Text-selectable';
         if (selectedFiles.length > 1) {
           selectedFiles = [selectedFiles[0]];
           renderFileChips();
@@ -635,10 +645,10 @@
         : 'No file selected';
 
       container.innerHTML = selectedFiles.map((f, idx) => `
-        <div class="inline-flex items-center gap-2 rounded-lg border border-[#154D57]/30 bg-[#154D57]/10 px-2.5 py-1 text-xs font-semibold text-[#154D57] dark:border-[#B7A08B]/40 dark:bg-[#154D57]/40 dark:text-[#FEFAF7]">
-          <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
-          <span class="max-w-[200px] truncate">${escapeHtml(f.name)}</span>
-          <button type="button" onclick="removeFile(${idx})" class="hover:text-rose-600"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+        <div class="inline-flex max-w-full items-center gap-2 rounded-lg border border-[#154D57]/30 bg-[#154D57]/10 px-2.5 py-1.5 text-xs font-semibold text-[#154D57] dark:border-[#B7A08B]/40 dark:bg-[#154D57]/40 dark:text-[#FEFAF7]">
+          <i data-lucide="file-text" class="h-3.5 w-3.5 shrink-0"></i>
+          <span class="max-w-[180px] truncate sm:max-w-[240px]">${escapeHtml(f.name)}</span>
+          <button type="button" onclick="removeFile(${idx})" class="shrink-0 p-0.5 hover:text-rose-600"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
         </div>
       `).join('');
       lucide.createIcons();
@@ -697,7 +707,7 @@
 
     function runAnalysis() {
       if (!selectedFiles.length) {
-        showError('Please upload a PDF resume — or click "Try Sample Resume" above.');
+        showError('Please upload a PDF resume — or tap "Try Sample Resume" above.');
         return;
       }
       const fd = new FormData();
@@ -728,8 +738,8 @@
         }
 
         btn.className = isActive
-          ? 'flex shrink-0 items-center gap-2 rounded-xl bg-[#154D57] px-4 py-2 text-xs font-bold text-[#FFFFFF] shadow-sm transition'
-          : 'flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]';
+          ? 'flex items-center justify-center gap-1.5 rounded-xl bg-[#154D57] px-3 py-2.5 text-xs font-bold text-[#FFFFFF] shadow-sm transition sm:justify-start sm:px-4 sm:py-2'
+          : 'flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#4A4744] transition hover:bg-[#F4EDE7] hover:text-[#000000] sm:justify-start sm:px-4 sm:py-2 dark:text-[#A9B4B7] dark:hover:bg-[#1D272A] dark:hover:text-[#FEFAF7]';
       });
     }
 
@@ -745,11 +755,11 @@
 
       list.innerHTML = results.map((item, idx) => `
         <button onclick="selectCandidate(${idx}, ${processingMs})" id="lbItem-${idx}"
-          class="flex shrink-0 items-center gap-3 rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] px-3.5 py-2.5 text-left transition hover:border-[#154D57] dark:border-[#243135] dark:bg-[#192124]">
+          class="flex shrink-0 items-center gap-2.5 rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] px-3 py-2.5 text-left transition hover:border-[#154D57] dark:border-[#243135] dark:bg-[#192124]">
           <span class="font-mono text-xs font-bold text-[#B7A08B]">#${idx + 1}</span>
           <div class="min-w-0">
-            <div class="max-w-[160px] truncate text-xs font-bold text-[#000000] dark:text-[#FEFAF7]">${escapeHtml(item.name)}</div>
-            <div class="text-[11px] text-[#6B645D] dark:text-[#9AA6A9]">${escapeHtml(item.predicted_role)}</div>
+            <div class="max-w-[140px] truncate text-xs font-bold text-[#000000] dark:text-[#FEFAF7]">${escapeHtml(item.name)}</div>
+            <div class="max-w-[140px] truncate text-[11px] text-[#6B645D] dark:text-[#9AA6A9]">${escapeHtml(item.predicted_role)}</div>
           </div>
           <span class="rounded-lg bg-[#154D57] px-2 py-0.5 font-mono text-xs font-extrabold text-[#FFFFFF]">${item.score}</span>
         </button>
@@ -774,7 +784,7 @@
 
       const boostBadge = document.getElementById('headerBoostBadge');
       if (boostTotal > 0) {
-        boostBadge.textContent = `+${boostTotal} simulated`;
+        boostBadge.textContent = `+${boostTotal}`;
         boostBadge.classList.remove('hidden');
       } else {
         boostBadge.classList.add('hidden');
@@ -811,9 +821,9 @@
       document.getElementById('predictedRoleTitle').textContent = activeReport.predicted_role;
       document.getElementById('topRolesList').innerHTML = (activeReport.top_roles || []).map((r, i) => `
         <div>
-          <div class="mb-1 flex justify-between text-xs">
-            <span class="${i === 0 ? 'font-bold text-[#000000] dark:text-[#FEFAF7]' : 'text-[#6B645D] dark:text-[#9AA6A9]'}">${escapeHtml(r.role)}</span>
-            <span class="font-mono ${i === 0 ? 'font-bold text-[#154D57] dark:text-[#B7A08B]' : 'text-[#7A7168] dark:text-[#8A979A]'}">${r.probability}%</span>
+          <div class="mb-1 flex justify-between gap-2 text-xs">
+            <span class="truncate ${i === 0 ? 'font-bold text-[#000000] dark:text-[#FEFAF7]' : 'text-[#6B645D] dark:text-[#9AA6A9]'}">${escapeHtml(r.role)}</span>
+            <span class="shrink-0 font-mono ${i === 0 ? 'font-bold text-[#154D57] dark:text-[#B7A08B]' : 'text-[#7A7168] dark:text-[#8A979A]'}">${r.probability}%</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE7DF] dark:bg-[#243135]">
             <div class="h-full rounded-full ${i === 0 ? 'bg-[#154D57] dark:bg-[#B7A08B]' : 'bg-[#B7A08B]/70 dark:bg-[#3A4D53]'}" style="width: ${r.probability}%"></div>
@@ -824,7 +834,7 @@
       document.getElementById('suggestionsList').innerHTML = activeReport.suggestions.slice(0, 4).map(s => `
         <li class="flex items-start gap-2">
           <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B7A08B]"></span>
-          <span>${escapeHtml(s)}</span>
+          <span class="break-words">${escapeHtml(s)}</span>
         </li>
       `).join('');
 
@@ -833,7 +843,7 @@
       // Tab 2: Skills & ATS
       const jdInfo = activeReport.jd_info || {};
       document.getElementById('jdCosineNote').textContent = jdInfo.has_jd
-        ? `Job Description Match: ${jdInfo.cosine_similarity}% · Skill Coverage: ${jdInfo.jd_skill_coverage}%`
+        ? `JD Match: ${jdInfo.cosine_similarity}% · Skill Coverage: ${jdInfo.jd_skill_coverage}%`
         : 'Paste a Job Description on the upload screen to unlock exact JD keyword gap detection.';
       document.getElementById('skillCountPill').textContent = `${activeReport.found_skills.length} matched`;
 
@@ -864,13 +874,13 @@
 
       document.getElementById('contactsGrid').innerHTML = Object.entries(f.contacts).map(([k, ok]) => `
         <div class="flex items-center gap-1.5 font-medium ${ok ? 'text-[#154D57] dark:text-[#B7A08B]' : 'text-rose-700 dark:text-rose-400'}">
-          <i data-lucide="${ok ? 'check-circle-2' : 'x-circle'}" class="h-3.5 w-3.5"></i><span>${escapeHtml(k)}</span>
+          <i data-lucide="${ok ? 'check-circle-2' : 'x-circle'}" class="h-3.5 w-3.5 shrink-0"></i><span class="truncate">${escapeHtml(k)}</span>
         </div>
       `).join('');
 
       document.getElementById('sectionsGrid').innerHTML = Object.entries(f.sections).map(([k, ok]) => `
         <div class="flex items-center gap-1.5 font-medium ${ok ? 'text-[#154D57] dark:text-[#B7A08B]' : 'text-[#8C6D4F] dark:text-[#B7A08B]/60'}">
-          <i data-lucide="${ok ? 'check-circle-2' : 'minus-circle'}" class="h-3.5 w-3.5"></i><span>${escapeHtml(k)}</span>
+          <i data-lucide="${ok ? 'check-circle-2' : 'minus-circle'}" class="h-3.5 w-3.5 shrink-0"></i><span class="truncate">${escapeHtml(k)}</span>
         </div>
       `).join('');
 
@@ -879,12 +889,12 @@
       document.getElementById('localWeakBulletsBox').innerHTML = weak.length
         ? `<div class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#7A7168] dark:text-[#9AA6A9]">Flagged Lines Ready for AI Upgrade</div>` +
           weak.slice(0, 4).map(w => `
-            <div class="flex flex-col justify-between gap-2 rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] px-4 py-3 sm:flex-row sm:items-center dark:border-[#243135] dark:bg-[#192124]">
-              <p class="text-xs text-[#000000] dark:text-[#FEFAF7]">"${escapeHtml(w.text)}"</p>
+            <div class="flex flex-col items-start justify-between gap-2 rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] px-3.5 py-3 sm:flex-row sm:items-center sm:px-4 dark:border-[#243135] dark:bg-[#192124]">
+              <p class="break-words text-xs leading-relaxed text-[#000000] dark:text-[#FEFAF7]">"${escapeHtml(w.text)}"</p>
               <span class="shrink-0 rounded-md bg-[#B7A08B]/25 px-2.5 py-0.5 text-[10px] font-bold text-[#000000] dark:bg-[#B7A08B]/20 dark:text-[#B7A08B]">${escapeHtml(w.reason)}</span>
             </div>
           `).join('')
-        : '<div class="rounded-xl bg-[#FEFAF7] p-3.5 text-xs text-[#4A4744] dark:bg-[#192124] dark:text-[#C4CED0]">Click the button above to polish your strongest project bullets with Gemini.</div>';
+        : '<div class="rounded-xl bg-[#FEFAF7] p-3.5 text-xs text-[#4A4744] dark:bg-[#192124] dark:text-[#C4CED0]">Tap the button above to polish your strongest project bullets with Gemini.</div>';
 
       lucide.createIcons();
     }
@@ -893,6 +903,7 @@
       const ctx = document.getElementById('radarChart').getContext('2d');
       if (radarChartInstance) radarChartInstance.destroy();
       const isDark = document.documentElement.classList.contains('dark');
+      const isMobile = window.innerWidth < 640;
 
       radarChartInstance = new Chart(ctx, {
         type: 'radar',
@@ -905,7 +916,7 @@
             borderWidth: 2,
             pointBackgroundColor: isDark ? '#FEFAF7' : '#B7A08B',
             pointBorderColor: isDark ? '#B7A08B' : '#154D57',
-            pointRadius: 4,
+            pointRadius: isMobile ? 3 : 4,
           }]
         },
         options: {
@@ -919,7 +930,7 @@
               angleLines: { color: isDark ? 'rgba(254,250,247,0.09)' : 'rgba(21,77,87,0.1)' },
               pointLabels: {
                 color: isDark ? '#D4DCDE' : '#154D57',
-                font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '700' }
+                font: { family: 'Plus Jakarta Sans', size: isMobile ? 9.5 : 10.5, weight: '700' }
               }
             }
           },
@@ -951,36 +962,36 @@
         if (!resp.ok) throw new Error(data.error || 'Gemini rewrite failed.');
 
         const cardsHtml = (data.rewrites || []).map((item, idx) => `
-          <div class="rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] p-4 dark:border-[#243135] dark:bg-[#192124]">
+          <div class="rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] p-3.5 sm:p-4 dark:border-[#243135] dark:bg-[#192124]">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span class="font-mono text-[11px] font-bold text-[#154D57] dark:text-[#B7A08B]">UPGRADE #${idx + 1}</span>
-              <div class="flex items-center gap-2">
-                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#B7A08B]/25 px-2.5 py-1 text-[11px] font-bold text-[#000000] dark:bg-[#B7A08B]/20 dark:text-[#FEFAF7]">
-                  <input type="checkbox" onchange="toggleSimulatedFix(${idx}, ${Number(item.score_boost) || 3}, this.checked)" class="accent-[#154D57]" />
-                  Simulate Fix (+${Number(item.score_boost) || 3} pts)
+              <div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#B7A08B]/25 px-2.5 py-1.5 text-[11px] font-bold text-[#000000] dark:bg-[#B7A08B]/20 dark:text-[#FEFAF7]">
+                  <input type="checkbox" onchange="toggleSimulatedFix(${idx}, ${Number(item.score_boost) || 3}, this.checked)" class="h-3.5 w-3.5 accent-[#154D57]" />
+                  Simulate (+${Number(item.score_boost) || 3} pts)
                 </label>
                 <button onclick="copyText(this)" data-copy="${escapeHtml(item.rewritten)}"
-                  class="inline-flex items-center gap-1 rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#000000] hover:border-[#154D57] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7]">
+                  class="inline-flex items-center gap-1 rounded-lg border border-[#B7A08B]/50 bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#000000] active:scale-95 hover:border-[#154D57] dark:border-[#2D3C41] dark:bg-[#13191B] dark:text-[#FEFAF7]">
                   <i data-lucide="copy" class="h-3 w-3"></i> Copy
                 </button>
               </div>
             </div>
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3">
               <div class="rounded-lg border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-500/25 dark:bg-rose-500/10">
                 <div class="mb-1 text-[10px] font-bold uppercase text-rose-700 dark:text-rose-400">Before</div>
-                <p class="text-xs leading-relaxed text-[#3A3734] dark:text-[#C4CED0]">${escapeHtml(item.original)}</p>
+                <p class="break-words text-xs leading-relaxed text-[#3A3734] dark:text-[#C4CED0]">${escapeHtml(item.original)}</p>
               </div>
               <div class="rounded-lg border border-[#154D57]/30 bg-[#154D57]/8 p-3 dark:border-[#154D57] dark:bg-[#154D57]/30">
                 <div class="mb-1 text-[10px] font-bold uppercase text-[#154D57] dark:text-[#B7A08B]">After (STAR Impact)</div>
-                <p class="text-xs font-semibold leading-relaxed text-[#000000] dark:text-[#FEFAF7]">${escapeHtml(item.rewritten)}</p>
+                <p class="break-words text-xs font-semibold leading-relaxed text-[#000000] dark:text-[#FEFAF7]">${escapeHtml(item.rewritten)}</p>
               </div>
             </div>
-            <p class="mt-2.5 text-[11px] text-[#6B645D] dark:text-[#9AA6A9]"><strong class="text-[#000000] dark:text-[#FEFAF7]">Why it works:</strong> ${escapeHtml(item.why_it_works)}</p>
+            <p class="mt-2.5 break-words text-[11px] leading-relaxed text-[#6B645D] dark:text-[#9AA6A9]"><strong class="text-[#000000] dark:text-[#FEFAF7]">Why it works:</strong> ${escapeHtml(item.why_it_works)}</p>
           </div>
         `).join('');
 
         out.innerHTML = `
-          ${data.summary_tip ? `<div class="rounded-xl border border-[#154D57]/30 bg-[#154D57]/10 px-4 py-3 text-xs text-[#154D57] dark:border-[#B7A08B]/30 dark:bg-[#154D57]/35 dark:text-[#FEFAF7]"><strong>Hiring Manager Tip:</strong> ${escapeHtml(data.summary_tip)}</div>` : ''}
+          ${data.summary_tip ? `<div class="rounded-xl border border-[#154D57]/30 bg-[#154D57]/10 px-4 py-3 text-xs leading-relaxed text-[#154D57] dark:border-[#B7A08B]/30 dark:bg-[#154D57]/35 dark:text-[#FEFAF7]"><strong>Hiring Manager Tip:</strong> ${escapeHtml(data.summary_tip)}</div>` : ''}
           ${cardsHtml}
         `;
         out.classList.remove('hidden');
@@ -1032,21 +1043,21 @@
         if (!resp.ok) throw new Error(data.error || 'Gemini interview prep failed.');
 
         const qHtml = (data.questions || []).map((q, idx) => `
-          <details class="group rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] p-4 open:border-[#154D57] dark:border-[#243135] dark:bg-[#192124] dark:open:border-[#B7A08B]">
-            <summary class="flex cursor-pointer list-none items-start justify-between gap-3">
-              <div>
-                <div class="mb-1.5 flex flex-wrap items-center gap-2">
+          <details class="group rounded-xl border border-[#E8DFD6] bg-[#FEFAF7] p-3.5 open:border-[#154D57] sm:p-4 dark:border-[#243135] dark:bg-[#192124] dark:open:border-[#B7A08B]">
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
                   <span class="font-mono text-[10px] font-bold text-[#154D57] dark:text-[#B7A08B]">Q${idx + 1}</span>
                   <span class="rounded-md bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-semibold text-[#000000] ring-1 ring-[#E8DFD6] dark:bg-[#13191B] dark:text-[#FEFAF7] dark:ring-[#2D3C41]">${escapeHtml(q.category)}</span>
                   <span class="rounded-md bg-[#B7A08B]/25 px-2 py-0.5 text-[10px] font-bold text-[#000000] dark:bg-[#B7A08B]/20 dark:text-[#B7A08B]">${escapeHtml(q.difficulty)}</span>
                 </div>
-                <p class="text-sm font-bold text-[#000000] dark:text-[#FEFAF7]">${escapeHtml(q.question)}</p>
+                <p class="break-words text-xs font-bold leading-snug text-[#000000] sm:text-sm dark:text-[#FEFAF7]">${escapeHtml(q.question)}</p>
               </div>
               <i data-lucide="chevron-down" class="mt-1 h-4 w-4 shrink-0 text-[#6B645D] transition group-open:rotate-180"></i>
             </summary>
-            <div class="mt-3 space-y-2.5 border-t border-[#E8DFD6] pt-3 text-xs dark:border-[#243135]">
-              <p class="text-[#4A4744] dark:text-[#C4CED0]"><strong class="text-[#000000] dark:text-[#FEFAF7]">What they are testing:</strong> ${escapeHtml(q.what_interviewer_tests)}</p>
-              <div class="rounded-lg bg-[#154D57]/10 p-3 leading-relaxed text-[#000000] dark:bg-[#154D57]/35 dark:text-[#FEFAF7]">
+            <div class="mt-3 space-y-2.5 border-t border-[#E8DFD6] pt-3 text-xs leading-relaxed dark:border-[#243135]">
+              <p class="break-words text-[#4A4744] dark:text-[#C4CED0]"><strong class="text-[#000000] dark:text-[#FEFAF7]">What they are testing:</strong> ${escapeHtml(q.what_interviewer_tests)}</p>
+              <div class="rounded-lg bg-[#154D57]/10 p-3 break-words leading-relaxed text-[#000000] dark:bg-[#154D57]/35 dark:text-[#FEFAF7]">
                 <div class="mb-1 text-[10px] font-bold uppercase text-[#154D57] dark:text-[#B7A08B]">Ideal Answer Outline</div>
                 ${escapeHtml(q.ideal_answer_blueprint)}
               </div>
@@ -1055,7 +1066,7 @@
         `).join('');
 
         out.innerHTML = `
-          ${data.recruiter_red_flag ? `<div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"><strong>Watch Out (Likely Red Flag):</strong> ${escapeHtml(data.recruiter_red_flag)}</div>` : ''}
+          ${data.recruiter_red_flag ? `<div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-relaxed text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"><strong>Watch Out (Likely Red Flag):</strong> ${escapeHtml(data.recruiter_red_flag)}</div>` : ''}
           ${qHtml}
         `;
         out.classList.remove('hidden');
@@ -1090,7 +1101,7 @@
             <div class="mt-1 font-mono text-base font-bold text-[#154D57] dark:text-[#B7A08B]">${m.num_roles}</div>
           </div>
         </div>
-        <div class="rounded-xl border border-[#E8DFD6] p-3.5 text-[#4A4744] dark:border-[#243135] dark:text-[#C4CED0]">
+        <div class="rounded-xl border border-[#E8DFD6] p-3.5 leading-relaxed text-[#4A4744] dark:border-[#243135] dark:text-[#C4CED0]">
           <p><strong class="text-[#000000] dark:text-[#FEFAF7]">Local Engine:</strong> ${escapeHtml(m.algorithm)}</p>
           <p class="mt-1.5"><strong class="text-[#000000] dark:text-[#FEFAF7]">Hybrid Split:</strong> Scoring, role classification, and bulk ranking run locally in milliseconds at $0 API cost. Gemini is called strictly on demand for bullet rewrites and interview prep.</p>
         </div>
