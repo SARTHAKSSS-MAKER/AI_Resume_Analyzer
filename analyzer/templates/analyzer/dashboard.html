@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeIQ — Smart Resume & ATS Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ivory: '#f7f6f2',
+            carbon: '#0b0a10',
+            carddark: '#14121d',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f7f6f2;
+      color: #18181b;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #0b0a10;
+      color: #f4f4f5;
+    }
+
+    .surface-card {
+      background: #ffffff;
+      border: 1px solid #e7e5e4;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .surface-card {
+      background: #14121d;
+      border: 1px solid #272436;
+      box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    .dropzone-active {
+      border-color: #4f46e5 !important;
+      background-color: rgba(79, 70, 229, 0.06) !important;
+    }
+    html.dark .dropzone-active {
+      border-color: #8b5cf6 !important;
+      background-color: rgba(139, 92, 246, 0.12) !important;
+    }
+
+    .score-ring {
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-violet-200">
+  <div class="hidden">{% csrf_token %}</div>
+
+  <!-- Minimal Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-stone-200/80 bg-[#f7f6f2]/85 backdrop-blur-lg dark:border-[#242133] dark:bg-[#0b0a10]/85">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 dark:bg-violet-600">
+          <i data-lucide="file-search" class="h-4.5 w-4.5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-extrabold tracking-tight text-zinc-900 dark:text-white">ResumeIQ</span>
+            <span class="rounded-md bg-indigo-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:bg-violet-500/20 dark:text-violet-300">ML + AI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="newScanNavBtn" onclick="backToUpload()"
+          class="hidden items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-stone-100 dark:border-[#2e2a40] dark:bg-[#171522] dark:text-zinc-200 dark:hover:bg-[#211e30]">
+          <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+          New Scan
+        </button>
+
+        <button onclick="openModelModal()"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-[#2e2a40] dark:bg-[#171522] dark:text-zinc-300 dark:hover:border-violet-500 dark:hover:text-violet-300">
+          <i data-lucide="cpu" class="h-3.5 w-3.5 text-indigo-600 dark:text-violet-400"></i>
+          <span class="hidden sm:inline">ML Info</span>
+        </button>
+
+        <button onclick="toggleTheme()" title="Switch Light / Dark Theme"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 bg-white text-zinc-700 transition hover:bg-stone-100 dark:border-[#2e2a40] dark:bg-[#171522] dark:text-zinc-200 dark:hover:bg-[#211e30]">
+          <i id="themeIcon" data-lucide="moon" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: CLEAN, EFFORTLESS UPLOAD STUDIO                             -->
+    <!-- =================================================================== -->
+    <section id="uploadView" class="mx-auto max-w-3xl fade-in">
+      <div class="mb-7 text-center">
+        <h1 class="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">
+          Check your resume in <span class="text-indigo-600 dark:text-violet-400">seconds</span>
+        </h1>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
+          Instant local ML scoring, skill-gap matching, and optional Gemini rewrites &amp; interview prep.
+        </p>
+      </div>
+
+      <div class="surface-card rounded-2xl p-5 sm:p-7">
+        <!-- Simple Mode Pill -->
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 pb-4 dark:border-[#262336]">
+          <div class="inline-flex rounded-xl bg-stone-100 p-1 dark:bg-[#1c1929]">
+            <button id="modeSingleBtn" onclick="setMode('candidate')"
+              class="rounded-lg bg-white px-3.5 py-1.5 text-xs font-bold text-indigo-600 shadow-sm transition dark:bg-violet-600 dark:text-white">
+              Single Resume
+            </button>
+            <button id="modeBulkBtn" onclick="setMode('recruiter')"
+              class="rounded-lg px-3.5 py-1.5 text-xs font-semibold text-zinc-500 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white">
+              Bulk Rank (Recruiter)
+            </button>
+          </div>
+
+          <button onclick="runDemoAnalysis()"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200 transition hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30">
+            <i data-lucide="play" class="h-3.5 w-3.5 fill-current"></i>
+            Try Sample Resume
+          </button>
+        </div>
+
+        <!-- Step 1: Drop PDF -->
+        <div class="mb-5">
+          <div class="mb-2 flex items-center justify-between">
+            <label class="text-xs font-bold text-zinc-700 dark:text-zinc-200">1. Upload Resume PDF</label>
+            <span id="fileCountBadge" class="font-mono text-[11px] text-zinc-400">No file selected</span>
+          </div>
+
+          <div id="dropZone"
+            class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-stone-50/70 px-6 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-[#2f2b42] dark:bg-[#100e18] dark:hover:border-violet-500">
+            <input id="resumeInput" type="file" accept=".pdf" class="hidden" />
+            <div class="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-violet-500/20 dark:text-violet-300">
+              <i data-lucide="upload" class="h-5 w-5"></i>
+            </div>
+            <p class="text-sm font-bold text-zinc-800 dark:text-zinc-100">Click to upload or drag &amp; drop PDF</p>
+            <p id="dropHint" class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Single PDF resume · Text-selectable</p>
+          </div>
+
+          <div id="fileList" class="mt-2.5 flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Step 2: Optional Job Description -->
+        <div class="mb-6">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <label for="jdInput" class="text-xs font-bold text-zinc-700 dark:text-zinc-200">
+              2. Job Description <span class="font-normal text-zinc-400">(Optional — boosts match accuracy)</span>
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="fillPresetJD('fullstack')" class="rounded-md bg-stone-100 px-2 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-[#1e1b2d] dark:text-zinc-300 dark:hover:bg-violet-500/25 dark:hover:text-violet-200">Full-Stack</button>
+              <button type="button" onclick="fillPresetJD('backend')" class="rounded-md bg-stone-100 px-2 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-[#1e1b2d] dark:text-zinc-300 dark:hover:bg-violet-500/25 dark:hover:text-violet-200">Backend</button>
+              <button type="button" onclick="fillPresetJD('aiml')" class="rounded-md bg-stone-100 px-2 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-indigo-100 hover:text-indigo-700 dark:bg-[#1e1b2d] dark:text-zinc-300 dark:hover:bg-violet-500/25 dark:hover:text-violet-200">AI / ML</button>
+            </div>
+          </div>
+
+          <textarea id="jdInput" rows="4"
+            placeholder="Paste job requirements here to see exact missing skills and match score..."
+            class="w-full resize-none rounded-xl border border-stone-300 bg-white p-3.5 text-sm text-zinc-800 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-[#2e2a40] dark:bg-[#0f0d17] dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-violet-500"></textarea>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button id="analyzeBtn" onclick="runAnalysis()"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.99] dark:bg-violet-600 dark:shadow-violet-600/25 dark:hover:bg-violet-500">
+          <i data-lucide="sparkles" class="h-4 w-4"></i>
+          Analyze Resume
+        </button>
+
+        <div id="errorBox" class="mt-4 hidden items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+          <i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i>
+          <span id="errorText"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LOADING VIEW (Clean Centered Progress)                              -->
+    <!-- =================================================================== -->
+    <section id="loadingView" class="mx-auto hidden max-w-md py-16 text-center fade-in">
+      <div class="surface-card rounded-2xl p-8">
+        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600 dark:border-violet-900 dark:border-t-violet-400"></div>
+        <h2 class="text-base font-bold text-zinc-900 dark:text-white">Running Local ML Engine...</h2>
+        <p id="loadingStepText" class="mt-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">Reading PDF structure...</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: TABBED RESULTS WORKSPACE (NO ENDLESS SCROLLING)             -->
+    <!-- =================================================================== -->
+    <section id="resultsView" class="hidden space-y-5 fade-in">
+
+      <!-- Bulk Candidate Switcher (Only visible if >1 resume) -->
+      <div id="leaderboardCard" class="surface-card hidden rounded-2xl p-4">
+        <div class="mb-2.5 flex items-center justify-between">
+          <span class="flex items-center gap-1.5 text-xs font-bold text-zinc-800 dark:text-white">
+            <i data-lucide="trophy" class="h-4 w-4 text-amber-500"></i>
+            Ranked Candidates
+          </span>
+          <span id="bulkCountPill" class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400"></span>
+        </div>
+        <div id="leaderboardList" class="flex gap-2.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Compact Summary Header Bar -->
+      <div class="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-violet-500/15 dark:text-violet-300">
+            <i data-lucide="file-check-2" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="activeFileName" class="text-base font-extrabold text-zinc-900 dark:text-white"></h2>
+              <span id="latencyPill" class="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600 dark:bg-[#221f32] dark:text-zinc-300"></span>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+              Predicted Role: <strong id="headerRoleName" class="text-zinc-800 dark:text-zinc-100"></strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Live Score Pill (Updates live during simulation!) -->
+          <div class="flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 dark:border-[#2c2840] dark:bg-[#191726]">
+            <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">ATS Score</span>
+            <span id="headerScorePill" class="font-mono text-sm font-extrabold text-indigo-600 dark:text-violet-300">0/100</span>
+            <span id="headerBoostBadge" class="hidden rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"></span>
+          </div>
+
+          <a id="downloadPdfBtn" href="#"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800 dark:bg-violet-600 dark:hover:bg-violet-500">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            Export PDF
+          </a>
+        </div>
+      </div>
+
+      <!-- 4-Tab Navigation Bar -->
+      <div class="flex gap-1.5 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-1.5 dark:border-[#262336] dark:bg-[#14121d]">
+        <button id="tabBtn-overview" onclick="switchWorkspaceTab('overview')"
+          class="flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition dark:bg-violet-600">
+          <i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i>
+          1. Overview
+        </button>
+        <button id="tabBtn-skills" onclick="switchWorkspaceTab('skills')"
+          class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-stone-100 dark:text-zinc-300 dark:hover:bg-[#1f1c2e]">
+          <i data-lucide="list-checks" class="h-3.5 w-3.5"></i>
+          2. Skills &amp; ATS Check
+        </button>
+        <button id="tabBtn-rewriter" onclick="switchWorkspaceTab('rewriter')"
+          class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-stone-100 dark:text-zinc-300 dark:hover:bg-[#1f1c2e]">
+          <i data-lucide="wand-2" class="h-3.5 w-3.5"></i>
+          3. Bullet Rewriter (AI)
+        </button>
+        <button id="tabBtn-interview" onclick="switchWorkspaceTab('interview')"
+          class="flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-stone-100 dark:text-zinc-300 dark:hover:bg-[#1f1c2e]">
+          <i data-lucide="message-square-code" class="h-3.5 w-3.5"></i>
+          4. Interview Prep (AI)
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: OVERVIEW ================= -->
+      <div id="tabPane-overview" class="grid grid-cols-1 gap-5 lg:grid-cols-12 fade-in">
+        <!-- Score Card -->
+        <div class="surface-card flex flex-col items-center justify-between rounded-2xl p-6 lg:col-span-4">
+          <div class="flex w-full items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Overall Score</span>
+            <span id="atsStatusBadge" class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
+          </div>
+
+          <div class="relative my-4 flex items-center justify-center">
+            <svg class="h-40 w-40 -rotate-90 transform" viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="66" class="stroke-stone-200 dark:stroke-[#262336]" stroke-width="12" fill="none" />
+              <circle id="scoreRing" cx="80" cy="80" r="66" stroke="#4f46e5" stroke-width="12"
+                stroke-linecap="round" fill="none"
+                stroke-dasharray="414.69" stroke-dashoffset="414.69"
+                class="score-ring" />
+            </svg>
+            <div class="absolute text-center">
+              <div id="scoreValue" class="font-mono text-4xl font-extrabold text-zinc-900 dark:text-white">0</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">of 100</div>
+            </div>
+          </div>
+
+          <div class="grid w-full grid-cols-2 gap-2.5 border-t border-stone-200/80 pt-4 text-center dark:border-[#262336]">
+            <div class="rounded-xl bg-stone-50 p-2.5 dark:bg-[#1b1828]">
+              <div class="text-[10px] font-semibold uppercase text-zinc-400">JD Match</div>
+              <div id="jdMatchStat" class="mt-0.5 font-mono text-lg font-bold text-indigo-600 dark:text-violet-300">0%</div>
+            </div>
+            <div class="rounded-xl bg-stone-50 p-2.5 dark:bg-[#1b1828]">
+              <div class="text-[10px] font-semibold uppercase text-zinc-400">Skills Found</div>
+              <div id="skillsFoundStat" class="mt-0.5 font-mono text-lg font-bold text-zinc-900 dark:text-white">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Prediction + Top Priorities -->
+        <div class="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Best-Fit Role (ML)</span>
+            <h3 id="predictedRoleTitle" class="mt-1 text-2xl font-extrabold text-zinc-900 dark:text-white"></h3>
+            <div id="topRolesList" class="mt-4 space-y-2.5"></div>
+          </div>
+
+          <div class="mt-5 border-t border-stone-200/80 pt-4 dark:border-[#262336]">
+            <div class="mb-2 text-xs font-bold text-zinc-800 dark:text-zinc-200">Top Fixes to Improve Score</div>
+            <ul id="suggestionsList" class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300"></ul>
+          </div>
+        </div>
+
+        <!-- 5-Axis Radar -->
+        <div class="surface-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Score Breakdown</span>
+            <span class="font-mono text-[10px] text-zinc-400">5 Factors</span>
+          </div>
+          <div class="relative mx-auto my-2 h-56 w-full max-w-[270px]">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="switchWorkspaceTab('rewriter')"
+              class="flex-1 rounded-xl bg-indigo-50 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
+              Fix Weak Bullets →
+            </button>
+            <button onclick="switchWorkspaceTab('interview')"
+              class="flex-1 rounded-xl bg-amber-50 py-2 text-xs font-bold text-amber-700 transition hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25">
+              Prep Interview →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: SKILLS & ATS CHECK ================= -->
+      <div id="tabPane-skills" class="hidden grid-cols-1 gap-5 lg:grid-cols-12 fade-in">
+        <div class="surface-card rounded-2xl p-6 lg:col-span-7">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-zinc-900 dark:text-white">Matched &amp; Missing Skills</h3>
+              <p id="jdCosineNote" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+            </div>
+            <span id="skillCountPill" class="rounded-lg bg-indigo-50 px-2.5 py-1 font-mono text-xs font-bold text-indigo-700 dark:bg-violet-500/20 dark:text-violet-300"></span>
+          </div>
+
+          <div class="mb-5">
+            <div class="mb-2 text-xs font-bold text-zinc-700 dark:text-zinc-200">Detected in Resume</div>
+            <div id="foundSkillsContainer" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="border-t border-stone-200/80 pt-4 dark:border-[#262336]">
+            <div id="missingSkillsTitle" class="mb-2 text-xs font-bold text-rose-600 dark:text-rose-400">Missing Keywords</div>
+            <div id="missingSkillsContainer" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="mt-5 border-t border-stone-200/80 pt-4 dark:border-[#262336]">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">Why ML Chose This Role (Top Signals)</span>
+              <span class="text-[10px] text-zinc-400">XAI weights</span>
+            </div>
+            <div id="xaiKeywordsList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 lg:col-span-5">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-zinc-900 dark:text-white">ATS Structure Check</h3>
+            <div class="flex gap-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+              <span id="wordCountBadge" class="rounded-md bg-stone-100 px-2 py-0.5 dark:bg-[#1e1b2d]"></span>
+              <span id="pageCountBadge" class="rounded-md bg-stone-100 px-2 py-0.5 dark:bg-[#1e1b2d]"></span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-xl bg-stone-50 p-3.5 dark:bg-[#1b1828]">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-zinc-600 dark:text-zinc-300">Bullets with Numbers / Metrics</span>
+                <span id="quantPctLabel" class="font-mono font-bold text-indigo-600 dark:text-violet-300">0%</span>
+              </div>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-[#2a263c]">
+                <div id="quantBar" class="h-full rounded-full bg-indigo-600 transition-all duration-700 dark:bg-violet-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-stone-50 p-3.5 dark:bg-[#1b1828]">
+              <div class="flex justify-between text-xs">
+                <span class="font-semibold text-zinc-600 dark:text-zinc-300">Strong Action Verbs</span>
+                <span id="verbPctLabel" class="font-mono font-bold text-amber-600 dark:text-amber-300">0%</span>
+              </div>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-[#2a263c]">
+                <div id="verbBar" class="h-full rounded-full bg-amber-500 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-stone-200 p-3 dark:border-[#262336]">
+              <div class="mb-2 text-[10px] font-bold uppercase text-zinc-400">Contact Links</div>
+              <div id="contactsGrid" class="space-y-1.5 text-xs"></div>
+            </div>
+            <div class="rounded-xl border border-stone-200 p-3 dark:border-[#262336]">
+              <div class="mb-2 text-[10px] font-bold uppercase text-zinc-400">Core Sections</div>
+              <div id="sectionsGrid" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 3: AI BULLET REWRITER ================= -->
+      <div id="tabPane-rewriter" class="surface-card hidden rounded-2xl p-6 fade-in">
+        <div class="flex flex-col justify-between gap-4 border-b border-stone-200/80 pb-5 sm:flex-row sm:items-center dark:border-[#262336]">
+          <div>
+            <h3 class="text-base font-extrabold text-zinc-900 dark:text-white">AI Bullet Rewriter &amp; Score Simulator</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Turn weak lines into impact-driven STAR bullets using Gemini on demand.</p>
+          </div>
+          <button id="runRewriteBtn" onclick="triggerAiRewrite()"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 dark:bg-violet-600 dark:hover:bg-violet-500">
+            <i data-lucide="wand-2" class="h-3.5 w-3.5"></i>
+            Rewrite Weak Bullets (Gemini)
+          </button>
+        </div>
+
+        <div id="localWeakBulletsBox" class="mt-4 space-y-2"></div>
+
+        <div id="rewriteLoader" class="mt-5 hidden items-center gap-3 rounded-xl bg-indigo-50 p-4 text-xs font-medium text-indigo-700 dark:bg-violet-500/15 dark:text-violet-200">
+          <div class="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent dark:border-violet-300"></div>
+          <span>Gemini is upgrading your bullets into metric-backed STAR statements...</span>
+        </div>
+        <div id="rewriteError" class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"></div>
+        <div id="rewriteResults" class="mt-5 hidden space-y-4"></div>
+      </div>
+
+      <!-- ================= TAB 4: INTERVIEW PREP ================= -->
+      <div id="tabPane-interview" class="surface-card hidden rounded-2xl p-6 fade-in">
+        <div class="flex flex-col justify-between gap-4 border-b border-stone-200/80 pb-5 sm:flex-row sm:items-center dark:border-[#262336]">
+          <div>
+            <h3 class="text-base font-extrabold text-zinc-900 dark:text-white">Tailored Interview Grill Mode</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Generates 6 tough questions directly from your projects and skill gaps, with answer blueprints.</p>
+          </div>
+          <button id="runInterviewBtn" onclick="triggerAiInterview()"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-amber-400">
+            <i data-lucide="flame" class="h-3.5 w-3.5"></i>
+            Generate Interview Questions
+          </button>
+        </div>
+
+        <div id="interviewLoader" class="mt-5 hidden items-center gap-3 rounded-xl bg-amber-50 p-4 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+          <div class="h-4 w-4 animate-spin rounded-full border-2 border-amber-600 border-t-transparent dark:border-amber-300"></div>
+          <span>Crafting technical deep-dive questions from your resume &amp; target JD...</span>
+        </div>
+        <div id="interviewError" class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"></div>
+        <div id="interviewResults" class="mt-5 hidden space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ML Telemetry Modal -->
+  <div id="modelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+    <div class="surface-card w-full max-w-xl rounded-2xl p-6">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3.5 dark:border-[#262336]">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cpu" class="h-4 w-4 text-indigo-600 dark:text-violet-400"></i>
+          <h3 class="text-sm font-extrabold text-zinc-900 dark:text-white">Hybrid ML Architecture &amp; Metrics</h3>
+        </div>
+        <button onclick="closeModelModal()" class="rounded-lg p-1 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700 dark:hover:bg-[#211e30] dark:hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="modelModalContent" class="mt-4 space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <textarea id="model-metrics-data" class="hidden">{{ model_metrics_json }}</textarea>
+  <script>
+    const MODEL_METRICS = JSON.parse(document.getElementById('model-metrics-data').value);
+    let currentMode = 'candidate';
+    let selectedFiles = [];
+    let allResults = [];
+    let activeReport = null;
+    let radarChartInstance = null;
+    let simulatedBoostMap = {};
+
+    const PRESET_JDS = {
+      fullstack: `Role: Software Development Engineer (Full-Stack)\nRequirements:\n- Strong proficiency in Python, JavaScript, TypeScript, SQL, and Data Structures & Algorithms.\n- Experience building scalable REST APIs using FastAPI, Django, or Node.js.\n- Modern frontend development with React and Tailwind CSS.\n- Hands-on experience with PostgreSQL, MongoDB, Redis, Docker, and CI/CD pipelines.\n- Cloud deployment experience on AWS, Vercel, or Render with Unit Testing (Pytest/Jest).`,
+      backend: `Role: Backend Software Engineer (Python)\nRequirements:\n- Expert knowledge of Python, Django or FastAPI, REST APIs, Microservices, and System Design.\n- Strong database engineering with PostgreSQL, MongoDB, Redis caching, and SQL query optimization.\n- Experience with Docker, Kubernetes, Linux, Git, CI/CD, OAuth/JWT security, and Pytest.\n- Familiarity with AWS cloud infrastructure and high-throughput API performance tuning.`,
+      aiml: `Role: AI / Machine Learning Engineer\nRequirements:\n- Strong Python programming with Scikit-learn, PyTorch, TensorFlow, Pandas, NumPy, and OpenCV.\n- Hands-on experience in NLP, Computer Vision, Deep Learning, LLMs, and RAG pipelines.\n- Ability to productionize ML models behind FastAPI/Django APIs with Docker and Git.\n- Solid foundations in Data Structures, Algorithms, SQL, and cloud deployment.`
+    };
+
+    function getCsrfToken() {
+      const el = document.querySelector('[name=csrfmiddlewaretoken]');
+      return el ? el.value : '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function scoreStyle(score) {
+      if (score >= 80) return { stroke: '#4f46e5', badge: 'bg-indigo-100 text-indigo-700 dark:bg-violet-500/20 dark:text-violet-300' };
+      if (score >= 65) return { stroke: '#6366f1', badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300' };
+      if (score >= 50) return { stroke: '#d97706', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' };
+      return { stroke: '#e11d48', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' };
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const icon = document.getElementById('themeIcon');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+      if (activeReport) renderRadarChart(activeReport.score_breakdown || {});
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      document.getElementById('errorText').textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    }
+
+    function clearError() {
+      const box = document.getElementById('errorBox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+
+    function backToUpload() {
+      document.getElementById('resultsView').classList.add('hidden');
+      document.getElementById('uploadView').classList.remove('hidden');
+      document.getElementById('newScanNavBtn').classList.add('hidden');
+      document.getElementById('newScanNavBtn').classList.remove('inline-flex');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const input = document.getElementById('resumeInput');
+      const sBtn = document.getElementById('modeSingleBtn');
+      const bBtn = document.getElementById('modeBulkBtn');
+      const hint = document.getElementById('dropHint');
+
+      const active = 'rounded-lg bg-white px-3.5 py-1.5 text-xs font-bold text-indigo-600 shadow-sm transition dark:bg-violet-600 dark:text-white';
+      const inactive = 'rounded-lg px-3.5 py-1.5 text-xs font-semibold text-zinc-500 transition hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white';
+
+      if (mode === 'recruiter') {
+        input.setAttribute('multiple', 'multiple');
+        bBtn.className = active;
+        sBtn.className = inactive;
+        hint.textContent = 'Select or drop 2–20 PDF resumes to rank side-by-side';
+      } else {
+        input.removeAttribute('multiple');
+        sBtn.className = active;
+        bBtn.className = inactive;
+        hint.textContent = 'Single PDF resume · Text-selectable';
+        if (selectedFiles.length > 1) {
+          selectedFiles = [selectedFiles[0]];
+          renderFileChips();
+        }
+      }
+    }
+
+    function fillPresetJD(key) {
+      document.getElementById('jdInput').value = PRESET_JDS[key] || '';
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const resumeInput = document.getElementById('resumeInput');
+    dropZone.addEventListener('click', () => resumeInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dropzone-active'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dropzone-active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dropzone-active');
+      handleIncomingFiles(e.dataTransfer.files);
+    });
+    resumeInput.addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+
+    function handleIncomingFiles(fileList) {
+      clearError();
+      const incoming = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+      if (!incoming.length) {
+        showError('Please upload PDF files only.');
+        return;
+      }
+      if (currentMode === 'candidate') {
+        selectedFiles = [incoming[0]];
+      } else {
+        const names = new Set(selectedFiles.map(f => f.name));
+        incoming.forEach(f => { if (!names.has(f.name)) selectedFiles.push(f); });
+      }
+      renderFileChips();
+    }
+
+    function removeFile(idx) {
+      selectedFiles.splice(idx, 1);
+      renderFileChips();
+    }
+
+    function renderFileChips() {
+      const container = document.getElementById('fileList');
+      document.getElementById('fileCountBadge').textContent = selectedFiles.length
+        ? `${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} ready`
+        : 'No file selected';
+
+      container.innerHTML = selectedFiles.map((f, idx) => `
+        <div class="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-800 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-200">
+          <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+          <span class="max-w-[200px] truncate">${escapeHtml(f.name)}</span>
+          <button type="button" onclick="removeFile(${idx})" class="hover:text-rose-600"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function executeAnalyzeRequest(formData) {
+      clearError();
+      const uploadView = document.getElementById('uploadView');
+      const loadingView = document.getElementById('loadingView');
+      const resultsView = document.getElementById('resultsView');
+      const stepText = document.getElementById('loadingStepText');
+
+      uploadView.classList.add('hidden');
+      resultsView.classList.add('hidden');
+      loadingView.classList.remove('hidden');
+
+      const steps = [
+        'Extracting PDF text & sections...',
+        'Predicting role with TF-IDF + Logistic Regression...',
+        'Matching skills & Job Description...',
+        'Calculating explainable ATS score...'
+      ];
+      steps.forEach((txt, i) => setTimeout(() => { stepText.textContent = txt; }, i * 160));
+
+      try {
+        const resp = await fetch('/api/analyze/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrfToken() },
+          body: formData
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Analysis failed.');
+
+        if (data.demo_jd && !document.getElementById('jdInput').value.trim()) {
+          document.getElementById('jdInput').value = data.demo_jd;
+        }
+
+        await new Promise(r => setTimeout(r, 420));
+        allResults = data.results || [];
+        renderLeaderboard(allResults, data.processing_ms);
+        selectCandidate(0, data.processing_ms);
+
+        loadingView.classList.add('hidden');
+        resultsView.classList.remove('hidden');
+        const navBtn = document.getElementById('newScanNavBtn');
+        navBtn.classList.remove('hidden');
+        navBtn.classList.add('inline-flex');
+        switchWorkspaceTab('overview');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        loadingView.classList.add('hidden');
+        uploadView.classList.remove('hidden');
+        showError(err.message);
+      }
+    }
+
+    function runAnalysis() {
+      if (!selectedFiles.length) {
+        showError('Please upload a PDF resume — or click "Try Sample Resume" above.');
+        return;
+      }
+      const fd = new FormData();
+      fd.append('job_description', document.getElementById('jdInput').value.trim());
+      selectedFiles.forEach(f => fd.append('resume', f));
+      executeAnalyzeRequest(fd);
+    }
+
+    function runDemoAnalysis() {
+      const fd = new FormData();
+      fd.append('demo', 'true');
+      fd.append('job_description', document.getElementById('jdInput').value.trim());
+      executeAnalyzeRequest(fd);
+    }
+
+    function switchWorkspaceTab(tab) {
+      const tabs = ['overview', 'skills', 'rewriter', 'interview'];
+      tabs.forEach(t => {
+        const pane = document.getElementById(`tabPane-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        const isActive = t === tab;
+
+        if (t === 'overview' || t === 'skills') {
+          pane.classList.toggle('hidden', !isActive);
+          pane.classList.toggle('grid', isActive);
+        } else {
+          pane.classList.toggle('hidden', !isActive);
+        }
+
+        btn.className = isActive
+          ? 'flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition dark:bg-violet-600'
+          : 'flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-stone-100 dark:text-zinc-300 dark:hover:bg-[#1f1c2e]';
+      });
+    }
+
+    function renderLeaderboard(results, processingMs) {
+      const card = document.getElementById('leaderboardCard');
+      const list = document.getElementById('leaderboardList');
+      if (results.length <= 1) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('bulkCountPill').textContent = `${results.length} ranked in ${processingMs} ms`;
+
+      list.innerHTML = results.map((item, idx) => `
+        <button onclick="selectCandidate(${idx}, ${processingMs})" id="lbItem-${idx}"
+          class="flex shrink-0 items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-left transition hover:border-indigo-400 dark:border-[#2a263c] dark:bg-[#1a1727]">
+          <span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">#${idx + 1}</span>
+          <div class="min-w-0">
+            <div class="max-w-[160px] truncate text-xs font-bold text-zinc-900 dark:text-white">${escapeHtml(item.name)}</div>
+            <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${escapeHtml(item.predicted_role)}</div>
+          </div>
+          <span class="rounded-lg bg-indigo-100 px-2 py-0.5 font-mono text-xs font-extrabold text-indigo-700 dark:bg-violet-500/25 dark:text-violet-200">${item.score}</span>
+        </button>
+      `).join('');
+    }
+
+    function updateScoreDisplays(displayScore, statusLabel, boostTotal = 0) {
+      const clamped = Math.min(100, Math.max(0, Math.round(displayScore)));
+      const st = scoreStyle(clamped);
+      const circ = 2 * Math.PI * 66;
+
+      const ring = document.getElementById('scoreRing');
+      ring.style.stroke = st.stroke;
+      ring.style.strokeDashoffset = circ - (clamped / 100) * circ;
+
+      document.getElementById('scoreValue').textContent = clamped;
+      document.getElementById('headerScorePill').textContent = `${clamped}/100`;
+
+      const badge = document.getElementById('atsStatusBadge');
+      badge.textContent = statusLabel;
+      badge.className = `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${st.badge}`;
+
+      const boostBadge = document.getElementById('headerBoostBadge');
+      if (boostTotal > 0) {
+        boostBadge.textContent = `+${boostTotal} simulated`;
+        boostBadge.classList.remove('hidden');
+      } else {
+        boostBadge.classList.add('hidden');
+      }
+    }
+
+    function selectCandidate(idx, processingMs) {
+      activeReport = allResults[idx];
+      simulatedBoostMap = {};
+
+      allResults.forEach((_, i) => {
+        const el = document.getElementById(`lbItem-${i}`);
+        if (!el) return;
+        el.classList.toggle('ring-2', i === idx);
+        el.classList.toggle('ring-indigo-500', i === idx);
+      });
+
+      ['rewriteResults', 'interviewResults'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.innerHTML = '';
+      });
+      ['rewriteError', 'interviewError'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+      document.getElementById('activeFileName').textContent = activeReport.name;
+      document.getElementById('headerRoleName').textContent = activeReport.predicted_role;
+      document.getElementById('latencyPill').textContent = `${processingMs} ms`;
+      document.getElementById('downloadPdfBtn').href = `/download-report/?id=${encodeURIComponent(activeReport.report_id)}`;
+
+      updateScoreDisplays(activeReport.score, activeReport.ats, 0);
+      document.getElementById('jdMatchStat').textContent = `${activeReport.match_percentage}%`;
+      document.getElementById('skillsFoundStat').textContent = activeReport.found_skills.length;
+
+      document.getElementById('predictedRoleTitle').textContent = activeReport.predicted_role;
+      document.getElementById('topRolesList').innerHTML = (activeReport.top_roles || []).map((r, i) => `
+        <div>
+          <div class="mb-1 flex justify-between text-xs">
+            <span class="${i === 0 ? 'font-bold text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}">${escapeHtml(r.role)}</span>
+            <span class="font-mono ${i === 0 ? 'font-bold text-indigo-600 dark:text-violet-300' : 'text-zinc-400'}">${r.probability}%</span>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-[#262336]">
+            <div class="h-full rounded-full ${i === 0 ? 'bg-indigo-600 dark:bg-violet-500' : 'bg-stone-400 dark:bg-zinc-600'}" style="width: ${r.probability}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('suggestionsList').innerHTML = activeReport.suggestions.slice(0, 4).map(s => `
+        <li class="flex items-start gap-2">
+          <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span>
+          <span>${escapeHtml(s)}</span>
+        </li>
+      `).join('');
+
+      renderRadarChart(activeReport.score_breakdown || {});
+
+      // Tab 2: Skills & ATS
+      const jdInfo = activeReport.jd_info || {};
+      document.getElementById('jdCosineNote').textContent = jdInfo.has_jd
+        ? `Job Description Match: ${jdInfo.cosine_similarity}% · Skill Coverage: ${jdInfo.jd_skill_coverage}%`
+        : 'Paste a Job Description on the upload screen to unlock exact JD keyword gap detection.';
+      document.getElementById('skillCountPill').textContent = `${activeReport.found_skills.length} matched`;
+
+      document.getElementById('foundSkillsContainer').innerHTML = activeReport.found_skills.length
+        ? activeReport.found_skills.map(s => `<span class="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-200">${escapeHtml(s)}</span>`).join('')
+        : '<span class="text-xs text-zinc-400">No standard technical skills detected.</span>';
+
+      document.getElementById('missingSkillsTitle').textContent = jdInfo.has_jd
+        ? 'Missing Job Description Keywords'
+        : 'High-Value Skills to Consider Adding';
+
+      document.getElementById('missingSkillsContainer').innerHTML = activeReport.missing_skills.length
+        ? activeReport.missing_skills.map(s => `<span class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">${escapeHtml(s)}</span>`).join('')
+        : '<span class="text-xs font-semibold text-indigo-600 dark:text-violet-300">Great coverage across target requirements!</span>';
+
+      const xai = activeReport.xai_keywords || [];
+      document.getElementById('xaiKeywordsList').innerHTML = xai.length
+        ? xai.map(k => `<span class="rounded-lg bg-stone-100 px-2 py-1 font-mono text-[11px] text-zinc-700 dark:bg-[#211e30] dark:text-zinc-200">${escapeHtml(k.term)} <span class="text-indigo-600 dark:text-violet-400">${k.weight}%</span></span>`).join('')
+        : '<span class="text-xs text-zinc-400">N/A</span>';
+
+      const f = activeReport.forensics;
+      document.getElementById('wordCountBadge').textContent = `${f.word_count} words`;
+      document.getElementById('pageCountBadge').textContent = `${f.page_count} pg`;
+      document.getElementById('quantPctLabel').textContent = `${f.quantified_pct}% (${f.quantified_bullets}/${f.total_bullets_analyzed})`;
+      document.getElementById('quantBar').style.width = `${f.quantified_pct}%`;
+      document.getElementById('verbPctLabel').textContent = `${f.action_verb_pct}%`;
+      document.getElementById('verbBar').style.width = `${f.action_verb_pct}%`;
+
+      document.getElementById('contactsGrid').innerHTML = Object.entries(f.contacts).map(([k, ok]) => `
+        <div class="flex items-center gap-1.5 font-medium ${ok ? 'text-indigo-700 dark:text-violet-300' : 'text-rose-500'}">
+          <i data-lucide="${ok ? 'check-circle-2' : 'x-circle'}" class="h-3.5 w-3.5"></i><span>${escapeHtml(k)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('sectionsGrid').innerHTML = Object.entries(f.sections).map(([k, ok]) => `
+        <div class="flex items-center gap-1.5 font-medium ${ok ? 'text-indigo-700 dark:text-violet-300' : 'text-amber-600 dark:text-amber-400'}">
+          <i data-lucide="${ok ? 'check-circle-2' : 'minus-circle'}" class="h-3.5 w-3.5"></i><span>${escapeHtml(k)}</span>
+        </div>
+      `).join('');
+
+      // Tab 3: Preview weak bullets
+      const weak = f.weak_bullets || [];
+      document.getElementById('localWeakBulletsBox').innerHTML = weak.length
+        ? `<div class="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Flagged Lines Ready for AI Upgrade</div>` +
+          weak.slice(0, 4).map(w => `
+            <div class="flex flex-col justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 sm:flex-row sm:items-center dark:border-[#262336] dark:bg-[#191625]">
+              <p class="text-xs text-zinc-700 dark:text-zinc-200">"${escapeHtml(w.text)}"</p>
+              <span class="shrink-0 rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(w.reason)}</span>
+            </div>
+          `).join('')
+        : '<div class="rounded-xl bg-stone-50 p-3.5 text-xs text-zinc-600 dark:bg-[#191625] dark:text-zinc-300">Click the button above to polish your strongest project bullets with Gemini.</div>';
+
+      lucide.createIcons();
+    }
+
+    function renderRadarChart(breakdown) {
+      const ctx = document.getElementById('radarChart').getContext('2d');
+      if (radarChartInstance) radarChartInstance.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
+
+      radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: Object.keys(breakdown),
+          datasets: [{
+            data: Object.values(breakdown),
+            backgroundColor: isDark ? 'rgba(139, 92, 246, 0.25)' : 'rgba(79, 70, 229, 0.16)',
+            borderColor: isDark ? '#a78bfa' : '#4f46e5',
+            borderWidth: 2,
+            pointBackgroundColor: '#f59e0b',
+            pointRadius: 3.5,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { display: false, stepSize: 25 },
+              grid: { color: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(24,24,27,0.08)' },
+              angleLines: { color: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(24,24,27,0.08)' },
+              pointLabels: {
+                color: isDark ? '#d4d4d8' : '#3f3f46',
+                font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' }
+              }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    async function triggerAiRewrite() {
+      if (!activeReport) return;
+      const btn = document.getElementById('runRewriteBtn');
+      const loader = document.getElementById('rewriteLoader');
+      const errBox = document.getElementById('rewriteError');
+      const out = document.getElementById('rewriteResults');
+
+      btn.disabled = true;
+      loader.classList.remove('hidden'); loader.classList.add('flex');
+      errBox.classList.add('hidden'); out.classList.add('hidden');
+      simulatedBoostMap = {};
+      updateScoreDisplays(activeReport.score, activeReport.ats, 0);
+
+      try {
+        const resp = await fetch('/api/ai/rewrite/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+          body: JSON.stringify({ report_id: activeReport.report_id })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Gemini rewrite failed.');
+
+        const cardsHtml = (data.rewrites || []).map((item, idx) => `
+          <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4 dark:border-[#2a263c] dark:bg-[#191625]">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold text-indigo-600 dark:text-violet-300">UPGRADE #${idx + 1}</span>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                  <input type="checkbox" onchange="toggleSimulatedFix(${idx}, ${Number(item.score_boost) || 3}, this.checked)" class="accent-indigo-600" />
+                  Simulate Fix (+${Number(item.score_boost) || 3} pts)
+                </label>
+                <button onclick="copyText(this)" data-copy="${escapeHtml(item.rewritten)}"
+                  class="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:border-indigo-400 dark:border-[#342f4a] dark:bg-[#14121d] dark:text-zinc-200">
+                  <i data-lucide="copy" class="h-3 w-3"></i> Copy
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div class="rounded-lg border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-500/25 dark:bg-rose-500/10">
+                <div class="mb-1 text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">Before</div>
+                <p class="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">${escapeHtml(item.original)}</p>
+              </div>
+              <div class="rounded-lg border border-indigo-200 bg-indigo-50/80 p-3 dark:border-violet-500/30 dark:bg-violet-500/15">
+                <div class="mb-1 text-[10px] font-bold uppercase text-indigo-700 dark:text-violet-300">After (STAR Impact)</div>
+                <p class="text-xs font-semibold leading-relaxed text-zinc-900 dark:text-white">${escapeHtml(item.rewritten)}</p>
+              </div>
+            </div>
+            <p class="mt-2.5 text-[11px] text-zinc-500 dark:text-zinc-400"><strong class="text-zinc-700 dark:text-zinc-200">Why it works:</strong> ${escapeHtml(item.why_it_works)}</p>
+          </div>
+        `).join('');
+
+        out.innerHTML = `
+          ${data.summary_tip ? `<div class="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-100"><strong>Hiring Manager Tip:</strong> ${escapeHtml(data.summary_tip)}</div>` : ''}
+          ${cardsHtml}
+        `;
+        out.classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        loader.classList.add('hidden'); loader.classList.remove('flex');
+      }
+    }
+
+    function toggleSimulatedFix(idx, boost, checked) {
+      if (checked) simulatedBoostMap[idx] = boost;
+      else delete simulatedBoostMap[idx];
+      const total = Object.values(simulatedBoostMap).reduce((a, b) => a + b, 0);
+      const projected = Math.min(99, activeReport.score + total);
+      const status = projected >= 82 ? 'Excellent' : projected >= 68 ? 'Good' : projected >= 50 ? 'Average' : 'Needs Work';
+      updateScoreDisplays(projected, status, total);
+    }
+
+    function copyText(btn) {
+      navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i data-lucide="check" class="h-3 w-3 text-indigo-600 dark:text-violet-300"></i> Copied';
+      lucide.createIcons();
+      setTimeout(() => { btn.innerHTML = orig; lucide.createIcons(); }, 1500);
+    }
+
+    async function triggerAiInterview() {
+      if (!activeReport) return;
+      const btn = document.getElementById('runInterviewBtn');
+      const loader = document.getElementById('interviewLoader');
+      const errBox = document.getElementById('interviewError');
+      const out = document.getElementById('interviewResults');
+
+      btn.disabled = true;
+      loader.classList.remove('hidden'); loader.classList.add('flex');
+      errBox.classList.add('hidden'); out.classList.add('hidden');
+
+      try {
+        const resp = await fetch('/api/ai/interview/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+          body: JSON.stringify({ report_id: activeReport.report_id })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Gemini interview prep failed.');
+
+        const qHtml = (data.questions || []).map((q, idx) => `
+          <details class="group rounded-xl border border-stone-200 bg-stone-50/70 p-4 open:border-indigo-400 dark:border-[#2a263c] dark:bg-[#191625] dark:open:border-violet-500">
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-3">
+              <div>
+                <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-[10px] font-bold text-indigo-600 dark:text-violet-400">Q${idx + 1}</span>
+                  <span class="rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 ring-1 ring-stone-200 dark:bg-[#221e33] dark:text-zinc-200 dark:ring-0">${escapeHtml(q.category)}</span>
+                  <span class="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${escapeHtml(q.difficulty)}</span>
+                </div>
+                <p class="text-sm font-bold text-zinc-900 dark:text-white">${escapeHtml(q.question)}</p>
+              </div>
+              <i data-lucide="chevron-down" class="mt-1 h-4 w-4 shrink-0 text-zinc-400 transition group-open:rotate-180"></i>
+            </summary>
+            <div class="mt-3 space-y-2.5 border-t border-stone-200 pt-3 text-xs dark:border-[#2a263c]">
+              <p class="text-zinc-600 dark:text-zinc-300"><strong class="text-zinc-900 dark:text-white">What they are testing:</strong> ${escapeHtml(q.what_interviewer_tests)}</p>
+              <div class="rounded-lg bg-indigo-50 p-3 leading-relaxed text-indigo-950 dark:bg-violet-500/15 dark:text-violet-100">
+                <div class="mb-1 text-[10px] font-bold uppercase text-indigo-700 dark:text-violet-300">Ideal Answer Outline</div>
+                ${escapeHtml(q.ideal_answer_blueprint)}
+              </div>
+            </div>
+          </details>
+        `).join('');
+
+        out.innerHTML = `
+          ${data.recruiter_red_flag ? `<div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200"><strong>Watch Out (Likely Red Flag):</strong> ${escapeHtml(data.recruiter_red_flag)}</div>` : ''}
+          ${qHtml}
+        `;
+        out.classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        loader.classList.add('hidden'); loader.classList.remove('flex');
+      }
+    }
+
+    function openModelModal() {
+      const m = MODEL_METRICS;
+      document.getElementById('modelModalContent').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div class="rounded-xl bg-stone-50 p-3 dark:bg-[#1b1828]">
+            <div class="text-[10px] font-semibold uppercase text-zinc-400">Accuracy</div>
+            <div class="mt-1 font-mono text-base font-bold text-indigo-600 dark:text-violet-300">${m.accuracy}%</div>
+          </div>
+          <div class="rounded-xl bg-stone-50 p-3 dark:bg-[#1b1828]">
+            <div class="text-[10px] font-semibold uppercase text-zinc-400">Macro F1</div>
+            <div class="mt-1 font-mono text-base font-bold text-zinc-900 dark:text-white">${m.macro_f1}%</div>
+          </div>
+          <div class="rounded-xl bg-stone-50 p-3 dark:bg-[#1b1828]">
+            <div class="text-[10px] font-semibold uppercase text-zinc-400">N-Grams</div>
+            <div class="mt-1 font-mono text-base font-bold text-zinc-900 dark:text-white">${m.vocab_size}</div>
+          </div>
+          <div class="rounded-xl bg-stone-50 p-3 dark:bg-[#1b1828]">
+            <div class="text-[10px] font-semibold uppercase text-zinc-400">Roles</div>
+            <div class="mt-1 font-mono text-base font-bold text-amber-600 dark:text-amber-300">${m.num_roles}</div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-stone-200 p-3.5 text-zinc-600 dark:border-[#2a263c] dark:text-zinc-300">
+          <p><strong class="text-zinc-900 dark:text-white">Local Engine:</strong> ${escapeHtml(m.algorithm)}</p>
+          <p class="mt-1.5"><strong class="text-zinc-900 dark:text-white">Hybrid Split:</strong> Scoring, role classification, and bulk ranking run locally in milliseconds at $0 API cost. Gemini is called strictly on demand for bullet rewrites and interview prep.</p>
+        </div>
+        <div>
+          <div class="mb-1.5 text-[10px] font-bold uppercase text-zinc-400">Trained Role Classes</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${(m.roles_supported || []).map(r => `<span class="rounded-md bg-stone-100 px-2 py-1 text-[11px] font-medium text-zinc-700 dark:bg-[#221e33] dark:text-zinc-200">${escapeHtml(r)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      const modal = document.getElementById('modelModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModelModal() {
+      const modal = document.getElementById('modelModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
